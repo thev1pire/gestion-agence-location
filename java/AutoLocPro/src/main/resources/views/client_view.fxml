@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.autoloc.controllers.ClientController">
+
+    <left>
+        <VBox styleClass="sidebar" prefWidth="230">
+            <Label text="AutoLoc Pro" styleClass="brand-title"/>
+            <Label text="Agence Locale • JavaFX 21" styleClass="brand-subtitle"/>
+            <Separator opacity="0.2">
+                <VBox.margin><Insets top="10" bottom="10"/></VBox.margin>
+            </Separator>
+            <Button text="🏠  Accueil / Dashboard" maxWidth="Infinity" styleClass="nav-button" onAction="#goToHome"/>
+            <Button text="🚗  Catalogue Véhicules" maxWidth="Infinity" styleClass="nav-button" onAction="#goToVehicules"/>
+            <Button text="👤  Gestion Clients" maxWidth="Infinity" styleClass="nav-button-active" onAction="#goToClients"/>
+            <Button text="📋  Locations &amp; Clôture" maxWidth="Infinity" styleClass="nav-button" onAction="#goToLocations"/>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox spacing="14">
+            <padding><Insets top="20" right="22" bottom="20" left="22"/></padding>
+
+            <VBox>
+                <Label text="Gestion des Clients" styleClass="page-title"/>
+                <Label text="Fichier clients de l'agence avec contrôle d'unicité CIN et N° de permis" styleClass="page-subtitle"/>
+            </VBox>
+
+            <HBox spacing="16" VBox.vgrow="ALWAYS">
+                <VBox styleClass="card" spacing="12" HBox.hgrow="ALWAYS">
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <TextField fx:id="txtRecherche" promptText="Rechercher par nom, prénom, CIN ou téléphone..." prefWidth="340" onKeyReleased="#onRechercher"/>
+                    </HBox>
+
+                    <TableView fx:id="tableClients" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colId" text="ID" prefWidth="50"/>
+                            <TableColumn fx:id="colCin" text="CIN" prefWidth="105"/>
+                            <TableColumn fx:id="colNomComplet" text="Nom &amp; Prénom" prefWidth="175"/>
+                            <TableColumn fx:id="colTelephone" text="Téléphone" prefWidth="130"/>
+                            <TableColumn fx:id="colPermis" text="N° Permis" prefWidth="135"/>
+                            <TableColumn fx:id="colEmail" text="Email" prefWidth="165"/>
+                        </columns>
+                    </TableView>
+
+                    <HBox alignment="CENTER_LEFT">
+                        <Label fx:id="lblCountClients" text="0 client(s)" styleClass="page-subtitle" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        <Button text="Supprimer le client sélectionné" styleClass="danger-button" onAction="#onSupprimer"/>
+                    </HBox>
+                </VBox>
+
+                <!-- Formulaire CRUD Client -->
+                <VBox styleClass="card" spacing="10" prefWidth="290">
+                    <Label fx:id="lblFormClientTitle" text="Ajouter un Client" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+                    <Separator/>
+
+                    <Label text="CIN *"/>
+                    <TextField fx:id="txtCin" promptText="ex: AB123456"/>
+
+                    <Label text="Nom *"/>
+                    <TextField fx:id="txtNom" promptText="ex: Alami"/>
+
+                    <Label text="Prénom *"/>
+                    <TextField fx:id="txtPrenom" promptText="ex: Youssef"/>
+
+                    <Label text="Téléphone *"/>
+                    <TextField fx:id="txtTelephone" promptText="ex: 06 61 22 33 44"/>
+
+                    <Label text="N° Permis de Conduire *"/>
+                    <TextField fx:id="txtPermis" promptText="ex: P-2022-44510"/>
+
+                    <Label text="Email"/>
+                    <TextField fx:id="txtEmail" promptText="ex: client@email.ma"/>
+
+                    <HBox spacing="8">
+                        <VBox.margin><Insets top="8"/></VBox.margin>
+                        <Button text="Enregistrer" styleClass="primary-button" maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#onEnregistrer"/>
+                        <Button text="Nouveau" styleClass="outline-button" onAction="#onReinitialiser"/>
+                    </HBox>
+                </VBox>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

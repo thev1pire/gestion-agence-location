@@ -1,0 +1,69 @@
+@startuml 02_modele_relationnel_mld
+title Modèle Logique de Données (MLD / ERD) - 3 Tables (Vehicule, Client, Location)
+
+skinparam shadowing false
+skinparam linetype ortho
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A8A
+  HeaderBackgroundColor #EFF6FF
+  FontSize 11
+}
+
+entity "VEHICULE" as vehicule {
+  * **id** : BIGINT <<PK, AUTO_INCREMENT>>
+  --
+  * immatriculation : VARCHAR(20) <<UQ, NOT NULL>>
+  * marque : VARCHAR(50) <<NOT NULL>>
+  * modele : VARCHAR(50) <<NOT NULL>>
+  * annee : INT <<NOT NULL>>
+  * categorie : VARCHAR(30) <<NOT NULL>>
+  * carburant : VARCHAR(20) <<NOT NULL>>
+  * prix_par_jour : DECIMAL(10,2) <<NOT NULL, CHECK > 0>>
+  * statut : VARCHAR(20) <<NOT NULL, DEFAULT 'DISPONIBLE'>>
+    ' CHECK (statut IN ('DISPONIBLE', 'LOUE'))
+}
+
+entity "CLIENT" as client {
+  * **id** : BIGINT <<PK, AUTO_INCREMENT>>
+  --
+  * cin : VARCHAR(20) <<UQ, NOT NULL>>
+  * nom : VARCHAR(60) <<NOT NULL>>
+  * prenom : VARCHAR(60) <<NOT NULL>>
+  * telephone : VARCHAR(20) <<NOT NULL>>
+    email : VARCHAR(100) <<NULL>>
+  * numero_permis : VARCHAR(30) <<UQ, NOT NULL>>
+  * date_inscription : DATE <<NOT NULL>>
+}
+
+entity "LOCATION" as location {
+  * **id** : BIGINT <<PK, AUTO_INCREMENT>>
+  --
+  * **vehicule_id** : BIGINT <<FK -> VEHICULE.id, NOT NULL>>
+  * **client_id** : BIGINT <<FK -> CLIENT.id, NOT NULL>>
+  * date_debut : DATE <<NOT NULL>>
+  * date_fin : DATE <<NOT NULL, CHECK date_fin > date_debut>>
+    date_cloture_reelle : DATE <<NULL>>
+  * nombre_jours : INT <<NOT NULL, CHECK >= 1>>
+  * prix_par_jour_applique : DECIMAL(10,2) <<NOT NULL>>
+  * taux_remise : DECIMAL(5,2) <<NOT NULL, DEFAULT 0.00>>
+  * montant_brut : DECIMAL(10,2) <<NOT NULL>>
+  * montant_remise : DECIMAL(10,2) <<NOT NULL, DEFAULT 0.00>>
+  * montant_total : DECIMAL(10,2) <<NOT NULL>>
+  * statut : VARCHAR(20) <<NOT NULL, DEFAULT 'EN_COURS'>>
+    ' CHECK (statut IN ('EN_COURS', 'CLOTUREE'))
+}
+
+vehicule ||--o{ location : "1..1  fait l'objet de  0..*\n(ON DELETE RESTRICT)"
+client   ||--o{ location : "1..1  effectue  0..*\n(ON DELETE RESTRICT)"
+
+note bottom of location
+  Contraintes d'intégrité SGBD :
+  - CHK_DATES : date_fin > date_debut
+  - FK ON DELETE RESTRICT : empêche la suppression
+    d'un véhicule ou d'un client lié à une location.
+  - Snapshot tarifaire : prix_par_jour_applique fige
+    le tarif du contrat au moment de sa création.
+end note
+
+@enduml

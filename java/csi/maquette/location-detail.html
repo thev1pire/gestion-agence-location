@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoLoc Pro — Détails Contrat &amp; Clôture (Maquette JavaFX)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="fx-window">
+    <div class="fx-titlebar">
+      <div class="fx-titlebar-left">
+        <span class="fx-app-icon">A</span>
+        <span>AutoLoc Pro — Gestion de Location de Voitures (Agence Locale)</span>
+        <span class="fx-titlebar-meta">| location_detail_view.fxml</span>
+      </div>
+      <div class="fx-win-controls">
+        <span>—</span><span>□</span><span class="close">✕</span>
+      </div>
+    </div>
+
+    <div class="fx-shell">
+      <aside class="fx-sidebar">
+        <div class="brand-box">
+          <div class="brand-name">Auto<span>Loc</span> Pro</div>
+          <div class="brand-sub">Agence Locale • JavaFX 21</div>
+        </div>
+
+        <div class="nav-section-label">Navigation (SceneManager)</div>
+        <nav class="sidebar-nav">
+          <a href="accueil.html" class="sidebar-link"><span class="sidebar-link-main">🏠 Accueil / Dashboard</span></a>
+          <a href="index.html" class="sidebar-link">
+            <span class="sidebar-link-main">🚗 Catalogue Véhicules</span>
+            <span class="sidebar-pill" id="sideVehCount">0/0</span>
+          </a>
+          <a href="clients.html" class="sidebar-link">
+            <span class="sidebar-link-main">👤 Gestion Clients</span>
+            <span class="sidebar-pill" id="sideCliCount">0</span>
+          </a>
+          <a href="locations.html" class="sidebar-link active">
+            <span class="sidebar-link-main">📋 Locations &amp; Clôture</span>
+            <span class="sidebar-pill" id="sideLocCount">0</span>
+          </a>
+          <a href="exceptions.html" class="sidebar-link"><span class="sidebar-link-main">⚠️ Scénarios Erreurs</span></a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <strong>Clôture Atomique</strong>
+          Clôturer un contrat bascule automatiquement le véhicule à <code>DISPONIBLE</code>.<br />
+          <span class="tag-rule">cloturerLocation(id)</span>
+        </div>
+      </aside>
+
+      <main class="fx-main">
+        <section class="kpi-strip">
+          <div class="kpi-card"><span class="kpi-label">Total Parc</span><span class="kpi-value" id="kpiTotalVeh">0</span></div>
+          <div class="kpi-card green"><span class="kpi-label">Disponibles</span><span class="kpi-value" id="kpiDispo">0</span></div>
+          <div class="kpi-card red"><span class="kpi-label">Actuellement Loués</span><span class="kpi-value" id="kpiLoues">0</span></div>
+          <div class="kpi-card amber"><span class="kpi-label">Locations En Cours</span><span class="kpi-value" id="kpiEnCours">0</span></div>
+          <div class="kpi-card blue"><span class="kpi-label">Chiffre d'Affaires</span><span class="kpi-value" id="kpiCA">0 DH</span></div>
+        </section>
+
+        <div class="fx-content">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title" id="locHeaderTitle">Détails du Contrat &amp; Clôture</h1>
+              <p class="page-subtitle">Récapitulatif contractuel, détail de la remise longue durée (&gt; 7 j) et restitution du véhicule</p>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center">
+              <select id="locSelector" class="select"></select>
+              <a href="locations.html" class="btn btn-outline">← Retour Locations</a>
+            </div>
+          </div>
+
+          <div class="location-top-grid">
+            <!-- Bon / Fiche Contrat -->
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Contrat de Location <span id="lblLocRef" class="mono">#001</span></span>
+                <span id="lblLocStatut" class="badge badge-encours">EN COURS</span>
+              </div>
+              <div class="card-body">
+                <div class="devis-row">
+                  <span style="color:var(--text-muted)">Client locataire</span>
+                  <strong id="vClient">—</strong>
+                </div>
+                <div class="devis-row">
+                  <span style="color:var(--text-muted)">CIN / N° Permis</span>
+                  <span id="vClientIds" class="mono">—</span>
+                </div>
+                <div class="devis-row">
+                  <span style="color:var(--text-muted)">Véhicule loué</span>
+                  <strong id="vVehicule">—</strong>
+                </div>
+                <div class="devis-row">
+                  <span style="color:var(--text-muted)">Statut actuel du véhicule</span>
+                  <span id="vVehStatut"></span>
+                </div>
+                <div class="devis-row">
+                  <span style="color:var(--text-muted)">Date de début → Date de fin</span>
+                  <strong id="vPeriode" class="mono">—</strong>
+                </div>
+                <div class="devis-row">
+                  <span style="color:var(--text-muted)">Date de clôture réelle</span>
+                  <span id="vCloture" class="mono">—</span>
+                </div>
+
+                <div class="form-actions" style="margin-top:18px">
+                  <button class="btn btn-success" id="btnCloturerDetail">✓ Clôturer la location &amp; Libérer le véhicule</button>
+                  <button class="btn btn-outline" onclick="window.print()">🖨 Imprimer le bon</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Détail Financier -->
+            <div class="devis-panel">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
+                  <strong style="font-size:14.5px">Décompte Tarifaire Figé</strong>
+                  <span id="vRemisePill" class="badge-remise" style="display:none">Remise -10% (&gt; 7j)</span>
+                </div>
+                <div class="devis-row">
+                  <span style="color:var(--text-muted)">Durée contractuelle</span>
+                  <strong id="vJours">—</strong>
+                </div>
+                <div class="devis-row">
+                  <span style="color:var(--text-muted)">Tarif journalier appliqué</span>
+                  <strong id="vPrixJour">—</strong>
+                </div>
+                <div class="devis-row">
+                  <span style="color:var(--text-muted)">Montant brut</span>
+                  <strong id="vBrut">—</strong>
+                </div>
+                <div class="devis-row">
+                  <span style="color:var(--text-muted)">Remise automatique (&gt; 7 jours)</span>
+                  <strong id="vRemise" style="color:var(--success-dark)">—</strong>
+                </div>
+              </div>
+
+              <div class="devis-total-box">
+                <div>
+                  <div class="devis-total-label">Total Net Facturé</div>
+                  <div style="font-size:11px; color:#cbd5e1">Snapshot conservé en table <code>location</code></div>
+                </div>
+                <div class="devis-total-amount" id="vTotal">0,00 DH</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fx-statusbar">
+          <span><span class="status-dot"></span>Clôture protégée : impossible de clôturer deux fois (ERR-07)</span>
+          <span>LocationController → LocationService.cloturerLocation()</span>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="app-state.js"></script>
+  <script>
+    initMockupChrome('location-detail');
+
+    const selector = document.getElementById('locSelector');
+    let currentLocId = null;
+
+    function loadSelector() {
+      const list = AppService.listerLocations();
+      selector.innerHTML = list.map(l =>
+        `<option value="${l.id}">#${String(l.id).padStart(3,'0')} — ${l.client ? l.client.nom : ''} / ${l.vehicule ? l.vehicule.modele : ''} [${l.statut}]</option>`
+      ).join('');
+      const params = new URLSearchParams(window.location.search);
+      const urlId = Number(params.get('id'));
+      currentLocId = (urlId && list.some(l => l.id === urlId)) ? urlId : (list[0] ? list[0].id : null);
+      selector.value = currentLocId;
+    }
+
+    function renderDetail() {
+      const l = AppService.listerLocations().find(x => x.id === Number(currentLocId));
+      if (!l) return;
+
+      document.getElementById('locHeaderTitle').textContent = `Contrat #${String(l.id).padStart(3, '0')} — Détails & Clôture`;
+      document.getElementById('lblLocRef').textContent = `#${String(l.id).padStart(3, '0')}`;
+      const statEl = document.getElementById('lblLocStatut');
+      statEl.className = l.statut === 'EN_COURS' ? 'badge badge-encours' : 'badge badge-cloturee';
+      statEl.textContent = l.statut === 'EN_COURS' ? 'EN COURS' : 'CLÔTURÉE';
+
+      document.getElementById('vClient').textContent = l.client ? `${l.client.nom} ${l.client.prenom} (${l.client.telephone})` : '—';
+      document.getElementById('vClientIds').textContent = l.client ? `${l.client.cin} / ${l.client.numeroPermis}` : '—';
+      document.getElementById('vVehicule').textContent = l.vehicule ? `${l.vehicule.marque} ${l.vehicule.modele} (${l.vehicule.immatriculation})` : '—';
+      document.getElementById('vVehStatut').innerHTML = l.vehicule
+        ? `<span class="badge ${l.vehicule.statut === 'DISPONIBLE' ? 'badge-disponible' : 'badge-loue'}">${l.vehicule.statut === 'DISPONIBLE' ? 'DISPONIBLE' : 'LOUÉ'}</span>`
+        : '—';
+      document.getElementById('vPeriode').textContent = `${l.dateDebut} → ${l.dateFin}`;
+      document.getElementById('vCloture').textContent = l.dateClotureReelle || 'Non clôturée (En cours)';
+
+      document.getElementById('vJours').textContent = `${l.nombreJours} jour(s)`;
+      document.getElementById('vPrixJour').textContent = formatMoney(l.prixParJourApplique);
+      document.getElementById('vBrut').textContent = formatMoney(l.montantBrut);
+      document.getElementById('vRemise').textContent = l.tauxRemise > 0
+        ? `- ${formatMoney(l.montantRemise)} (10%)`
+        : '0,00 DH (0%)';
+      document.getElementById('vRemisePill').style.display = l.tauxRemise > 0 ? 'inline-block' : 'none';
+      document.getElementById('vTotal').textContent = formatMoney(l.montantTotal);
+
+      const btn = document.getElementById('btnCloturerDetail');
+      btn.textContent = l.statut === 'EN_COURS'
+        ? '✓ Clôturer la location & Libérer le véhicule'
+        : 'Tester double clôture (BusinessException ERR-07)';
+      btn.className = l.statut === 'EN_COURS' ? 'btn btn-success' : 'btn btn-danger';
+
+      refreshKpiStrip();
+    }
+
+    document.getElementById('btnCloturerDetail').addEventListener('click', () => {
+      const l = AppService.listerLocations().find(x => x.id === Number(currentLocId));
+      if (!l) return;
+
+      if (l.statut === 'CLOTUREE') {
+        try { AppService.cloturerLocation(l.id); } catch (err) {
+          showFxAlert({ type: 'warning', header: 'Clôture refusée par LocationService', message: err.message, code: err.codeErreur || 'ERR-07' });
+        }
+        return;
+      }
+
+      showFxConfirm({
+        header: `Clôturer le contrat #${String(l.id).padStart(3, '0')} ?`,
+        message: `La location passera au statut CLÔTURÉE et ${l.vehicule.marque} ${l.vehicule.modele} reviendra automatiquement au statut DISPONIBLE.`,
+        confirmLabel: 'Confirmer la clôture',
+        onConfirm: () => {
+          AppService.cloturerLocation(l.id);
+          loadSelector();
+          selector.value = currentLocId;
+          renderDetail();
+          showFxAlert({
+            type: 'success',
+            header: 'Location clôturée',
+            message: `${l.vehicule.marque} ${l.vehicule.modele} est de nouveau disponible dans le catalogue !`
+          });
+        }
+      });
+    });
+
+    selector.addEventListener('change', () => { currentLocId = Number(selector.value); renderDetail(); });
+
+    loadSelector();
+    renderDetail();
+  </script>
+</body>
+</html>

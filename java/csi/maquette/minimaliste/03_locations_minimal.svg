@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="560" viewBox="0 0 1080 560">
+  <defs>
+    <style>
+      .outer-border { fill: #ffffff; stroke: #1e3a5f; stroke-width: 2; }
+      .card { fill: #f6f6f6; stroke: #8e8e8e; stroke-width: 1.2; rx: 7; ry: 7; }
+      .surface { fill: #fafafa; stroke: none; rx: 4; ry: 4; }
+      .row-bg { fill: #ffffff; }
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #3b3b3b; text-anchor: middle; letter-spacing: 0.3px; }
+      .label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13.5px; fill: #333333; }
+      .th { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; fill: #3b3b3b; }
+      .td { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; fill: #333333; }
+      .hint { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12.5px; fill: #555555; }
+      .input { fill: #ffffff; stroke: #9e9e9e; stroke-width: 1.15; rx: 6; ry: 6; }
+      .calc-box { fill: #ffffff; stroke: #9e9e9e; stroke-width: 1.1; stroke-dasharray: 4 3; rx: 6; ry: 6; }
+      .btn { fill: #fafafa; stroke: #9e9e9e; stroke-width: 1.15; rx: 6; ry: 6; }
+      .btn-txt { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; fill: #2b2b2b; text-anchor: middle; }
+      .btn-sm { fill: #fafafa; stroke: #9e9e9e; stroke-width: 1.1; rx: 4; ry: 4; }
+      .btn-sm-txt { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11.5px; fill: #2b2b2b; text-anchor: middle; }
+      .sep { stroke: #eeeeee; stroke-width: 1; }
+    </style>
+  </defs>
+
+  <rect x="6" y="6" width="1068" height="548" class="outer-border"/>
+
+  <!-- ===================== PANNEAU 1 : GESTION LOCATIONS ===================== -->
+  <rect x="26" y="24" width="322" height="512" class="card"/>
+  <text x="187" y="74" class="title">GESTION LOCATIONS</text>
+
+  <rect x="46" y="110" width="166" height="38" class="input"/>
+  <circle cx="63" cy="128" r="5.5" fill="none" stroke="#444" stroke-width="1.6"/>
+  <line x1="67" y1="132" x2="72" y2="137" stroke="#444" stroke-width="1.6"/>
+  <text x="80" y="134" class="hint">En cours...</text>
+
+  <rect x="224" y="110" width="104" height="38" class="btn"/>
+  <text x="276" y="134" class="btn-txt" style="font-size:13px">Add Location</text>
+
+  <text x="48" y="186" class="th">ID</text>
+  <text x="80" y="186" class="th">Client</text>
+  <text x="164" y="186" class="th">Véhicule</text>
+  <text x="270" y="186" class="th">Actions</text>
+
+  <rect x="42" y="200" width="290" height="162" class="row-bg"/>
+
+  <text x="48" y="234" class="td">01</text>
+  <text x="80" y="234" class="td">Y. Alami</text>
+  <text x="164" y="234" class="td">Clio 5</text>
+  <rect x="268" y="217" width="56" height="25" class="btn-sm"/>
+  <text x="296" y="234" class="btn-sm-txt">View</text>
+  <line x1="46" y1="254" x2="328" y2="254" class="sep"/>
+
+  <text x="48" y="288" class="td">02</text>
+  <text x="80" y="288" class="td">S. Idrissi</text>
+  <text x="164" y="288" class="td">Golf 8</text>
+  <rect x="268" y="271" width="56" height="25" class="btn-sm"/>
+  <text x="296" y="288" class="btn-sm-txt">View</text>
+  <line x1="46" y1="308" x2="328" y2="308" class="sep"/>
+
+  <text x="48" y="342" class="td">03</text>
+  <text x="80" y="342" class="td">S. Tazi</text>
+  <text x="164" y="342" class="td">Logan</text>
+  <rect x="268" y="325" width="56" height="25" class="btn-sm"/>
+  <text x="296" y="342" class="btn-sm-txt">View</text>
+
+  <!-- Pagination -->
+  <polyline points="118,455 111,462 118,469" fill="none" stroke="#666" stroke-width="1.5"/>
+  <rect x="130" y="447" width="28" height="28" class="btn-sm"/>
+  <text x="144" y="466" class="td" text-anchor="middle">1</text>
+  <rect x="168" y="447" width="28" height="28" class="btn-sm"/>
+  <text x="182" y="466" class="td" text-anchor="middle">2</text>
+  <rect x="206" y="447" width="28" height="28" class="btn-sm"/>
+  <text x="220" y="466" class="td" text-anchor="middle">3</text>
+  <polyline points="246,455 253,462 246,469" fill="none" stroke="#666" stroke-width="1.5"/>
+
+  <!-- ===================== PANNEAU 2 : CRÉER LOCATION ===================== -->
+  <rect x="379" y="24" width="322" height="512" class="card"/>
+  <text x="540" y="74" class="title">CRÉER LOCATION</text>
+
+  <rect x="401" y="106" width="278" height="402" class="surface"/>
+
+  <text x="418" y="134" class="label">Client</text>
+  <rect x="418" y="142" width="244" height="32" class="input"/>
+  <polyline points="644,155 649,161 654,155" fill="none" stroke="#444" stroke-width="1.6"/>
+
+  <text x="418" y="196" class="label">Véhicule (Disponible)</text>
+  <rect x="418" y="204" width="244" height="32" class="input"/>
+  <polyline points="644,217 649,223 654,217" fill="none" stroke="#444" stroke-width="1.6"/>
+
+  <text x="418" y="258" class="label">Date Début</text>
+  <rect x="418" y="266" width="116" height="32" class="input"/>
+
+  <text x="546" y="258" class="label">Date Fin</text>
+  <rect x="546" y="266" width="116" height="32" class="input"/>
+
+  <!-- Calcul automatique (Remise > 7j) -->
+  <rect x="418" y="316" width="244" height="102" class="calc-box"/>
+  <text x="430" y="340" class="th" style="font-weight:700">Calcul Automatique</text>
+  <text x="430" y="364" class="hint">Durée : 10 j × 300 = 3 000 DH</text>
+  <text x="430" y="384" class="hint">Remise (&gt; 7 jours) : -10%</text>
+  <text x="430" y="406" class="label" style="font-weight:700">Total Net : 2 700 DH</text>
+
+  <rect x="418" y="438" width="114" height="38" class="btn"/>
+  <text x="475" y="462" class="btn-txt">Save</text>
+
+  <rect x="548" y="438" width="114" height="38" class="btn"/>
+  <text x="605" y="462" class="btn-txt">Cancel</text>
+
+  <!-- ===================== PANNEAU 3 : DÉTAILS & CLÔTURE ===================== -->
+  <rect x="732" y="24" width="322" height="512" class="card"/>
+  <text x="893" y="74" class="title">DÉTAILS LOCATION</text>
+
+  <rect x="754" y="106" width="278" height="402" class="surface"/>
+
+  <text x="770" y="144" class="label">ID</text>
+  <text x="858" y="144" class="label">002</text>
+
+  <text x="770" y="192" class="label">Client</text>
+  <rect x="858" y="171" width="156" height="32" class="input"/>
+
+  <text x="770" y="242" class="label">Véhicule</text>
+  <rect x="858" y="221" width="156" height="32" class="input"/>
+
+  <text x="770" y="292" class="label">Durée</text>
+  <rect x="858" y="271" width="156" height="32" class="input"/>
+
+  <text x="770" y="342" class="label">Total Net</text>
+  <rect x="858" y="321" width="156" height="32" class="input"/>
+
+  <text x="770" y="392" class="label">Statut</text>
+  <rect x="858" y="371" width="156" height="32" class="input"/>
+  <text x="870" y="392" class="hint">EN_COURS</text>
+
+  <rect x="770" y="438" width="114" height="38" class="btn"/>
+  <text x="827" y="462" class="btn-txt">Clôturer</text>
+
+  <rect x="900" y="438" width="114" height="38" class="btn"/>
+  <text x="957" y="462" class="btn-txt">Retour</text>
+</svg>

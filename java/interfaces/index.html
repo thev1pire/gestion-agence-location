@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maquettes Wireframes — AutoLoc Pro (JavaFX / Scene Builder)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      padding: 28px 20px 60px;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    header {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    h1 { font-size: 20px; font-weight: 700; color: #0f172a; }
+    .subtitle { font-size: 13.5px; color: #475569; margin-top: 4px; }
+    .board {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 18px 20px 22px;
+      margin-bottom: 28px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+    .board-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .board-title { font-size: 15.5px; font-weight: 700; color: #1e293b; }
+    .board-desc { font-size: 12.5px; color: #64748b; margin-top: 2px; }
+    .board-actions { display: flex; gap: 8px; }
+    .btn {
+      padding: 7px 13px;
+      border-radius: 6px;
+      border: 1px solid #94a3b8;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #e2e8f0; }
+    .btn-primary {
+      background: #2c4770;
+      border-color: #2c4770;
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #1e3354; }
+    .svg-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Interfaces Wireframes — Gestion de Location de Voitures (Java Desktop / JavaFX)</h1>
+        <p class="subtitle">Maquettes épurées en 3 panneaux (style <code>projet.pdf</code> page 9) prêtes pour le rapport CSI et l'intégration dans Scene Builder.</p>
+      </div>
+    </header>
+
+    <section class="board">
+      <div class="board-head">
+        <div>
+          <div class="board-title">01. Accueil &amp; Navigation Multi-Scènes (<code>home.fxml</code>)</div>
+          <div class="board-desc">Menu principal (<code>SceneManager</code>), compteurs temps réel, aperçu des véhicules disponibles et locations en cours.</div>
+        </div>
+        <div class="board-actions">
+          <a class="btn" href="01_accueil_navigation.svg" target="_blank">Ouvrir SVG</a>
+          <button class="btn btn-primary" onclick="exportPng('01_accueil_navigation.svg', '01_accueil_navigation.png', 1140, 580)">Télécharger PNG</button>
+        </div>
+      </div>
+      <div class="svg-frame"><img src="01_accueil_navigation.svg" alt="Accueil et Navigation"/></div>
+    </section>
+
+    <section class="board">
+      <div class="board-head">
+        <div>
+          <div class="board-title">02. Catalogue des Véhicules (<code>vehicule_view.fxml</code>)</div>
+          <div class="board-desc">Liste avec recherche et filtre « Disponibles uniquement », ajout de véhicule et détails/modification/suppression.</div>
+        </div>
+        <div class="board-actions">
+          <a class="btn" href="02_gestion_vehicules.svg" target="_blank">Ouvrir SVG</a>
+          <button class="btn btn-primary" onclick="exportPng('02_gestion_vehicules.svg', '02_gestion_vehicules.png', 1140, 580)">Télécharger PNG</button>
+        </div>
+      </div>
+      <div class="svg-frame"><img src="02_gestion_vehicules.svg" alt="Catalogue des Véhicules"/></div>
+    </section>
+
+    <section class="board">
+      <div class="board-head">
+        <div>
+          <div class="board-title">03. Gestion des Clients (<code>client_view.fxml</code>)</div>
+          <div class="board-desc">Liste paginée des clients avec recherche, création de fiche client (CIN + Permis) et vue détails/mise à jour.</div>
+        </div>
+        <div class="board-actions">
+          <a class="btn" href="03_gestion_clients.svg" target="_blank">Ouvrir SVG</a>
+          <button class="btn btn-primary" onclick="exportPng('03_gestion_clients.svg', '03_gestion_clients.png', 1140, 580)">Télécharger PNG</button>
+        </div>
+      </div>
+      <div class="svg-frame"><img src="03_gestion_clients.svg" alt="Gestion des Clients"/></div>
+    </section>
+
+    <section class="board">
+      <div class="board-head">
+        <div>
+          <div class="board-title">04. Création &amp; Clôture de Location (<code>location_view.fxml</code>)</div>
+          <div class="board-desc">Suivi des locations, création avec calcul automatique &amp; remise -10 % (&gt; 7 jours), et clôture libérant le véhicule.</div>
+        </div>
+        <div class="board-actions">
+          <a class="btn" href="04_gestion_locations.svg" target="_blank">Ouvrir SVG</a>
+          <button class="btn btn-primary" onclick="exportPng('04_gestion_locations.svg', '04_gestion_locations.png', 1140, 580)">Télécharger PNG</button>
+        </div>
+      </div>
+      <div class="svg-frame"><img src="04_gestion_locations.svg" alt="Création et Clôture de Location"/></div>
+    </section>
+
+    <section class="board">
+      <div class="board-head">
+        <div>
+          <div class="board-title">05. Scénarios d'Alertes Métier (<code>BusinessException</code> &amp; <code>AlertUtil</code>)</div>
+          <div class="board-desc">Dates invalides (<code>ERR-04</code>), blocage véhicule déjà loué (<code>ERR-06</code>) et boîte de confirmation de clôture.</div>
+        </div>
+        <div class="board-actions">
+          <a class="btn" href="05_alertes_business_exception.svg" target="_blank">Ouvrir SVG</a>
+          <button class="btn btn-primary" onclick="exportPng('05_alertes_business_exception.svg', '05_alertes_business_exception.png', 1140, 440)">Télécharger PNG</button>
+        </div>
+      </div>
+      <div class="svg-frame"><img src="05_alertes_business_exception.svg" alt="Alertes BusinessException"/></div>
+    </section>
+  </div>
+
+  <script>
+    function exportPng(svgFile, pngName, width, height) {
+      const img = new Image();
+      img.onload = function () {
+        const scale = 2; // Export Retina 2x pour Word / LaTeX
+        const canvas = document.createElement('canvas');
+        canvas.width = width * scale;
+        canvas.height = height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.scale(scale, scale);
+        ctx.drawImage(img, 0, 0, width, height);
+        const link = document.createElement('a');
+        link.download = pngName;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      };
+      img.src = svgFile;
+    }
+  </script>
+</body>
+</html>

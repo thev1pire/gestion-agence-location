@@ -1,0 +1,106 @@
+@startuml 02_contrats_interfaces_java
+title Contrats des Interfaces DAO et Services Métier Java (Avec BusinessException)
+
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam interface {
+  BackgroundColor #EFF6FF
+  BorderColor #1E3A8A
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #334155
+}
+
+package "Contrats DAO (Couche Persistance)" {
+
+  interface VehiculeDAO {
+    + findAll() : List<Vehicule>
+    + findByStatut(statut : StatutVehicule) : List<Vehicule>
+    + findById(id : Long) : Optional<Vehicule>
+    + existsByImmatriculation(immat : String) : boolean
+    + save(v : Vehicule) : Vehicule
+    + update(v : Vehicule) : void
+    + updateStatut(conn : Connection, id : Long, statut : StatutVehicule) : void
+    + deleteById(id : Long) : void
+  }
+
+  interface ClientDAO {
+    + findAll() : List<Client>
+    + findById(id : Long) : Optional<Client>
+    + search(motCle : String) : List<Client>
+    + existsByCinOrPermis(cin : String, permis : String) : boolean
+    + save(c : Client) : Client
+    + update(c : Client) : void
+    + deleteById(id : Long) : void
+  }
+
+  interface LocationDAO {
+    + findAll() : List<Location>
+    + findByStatut(statut : StatutLocation) : List<Location>
+    + findById(id : Long) : Optional<Location>
+    + countByVehiculeId(vehiculeId : Long) : long
+    + countByClientId(clientId : Long) : long
+    + save(conn : Connection, loc : Location) : Location
+    + cloturer(conn : Connection, id : Long, dateCloture : LocalDate) : void
+  }
+}
+
+package "Contrats Services (Couche Logique Métier)" {
+
+  class VehiculeService {
+    - vehiculeDAO : VehiculeDAO
+    - locationDAO : LocationDAO
+    --
+    + listerTous() : List<Vehicule>
+    + listerDisponibles() : List<Vehicule>
+    + ajouterVehicule(v : Vehicule) : Vehicule
+    + modifierVehicule(v : Vehicule) : Vehicule
+    + supprimerVehicule(id : Long) : void
+  }
+
+  class ClientService {
+    - clientDAO : ClientDAO
+    - locationDAO : LocationDAO
+    --
+    + listerTous() : List<Client>
+    + rechercher(motCle : String) : List<Client>
+    + ajouterClient(c : Client) : Client
+    + modifierClient(c : Client) : Client
+    + supprimerClient(id : Long) : void
+  }
+
+  class LocationService {
+    - locationDAO : LocationDAO
+    - vehiculeDAO : VehiculeDAO
+    - clientDAO : ClientDAO
+    --
+    + calculerDevis(v : Vehicule, debut : LocalDate, fin : LocalDate) : DevisLocation
+    + creerLocation(clientId : Long, vehiculeId : Long, debut : LocalDate, fin : LocalDate) : Location
+    + cloturerLocation(locationId : Long) : Location
+    + listerToutes() : List<Location>
+    + listerEnCours() : List<Location>
+  }
+
+  class BusinessException <<RuntimeException>> #FEF2F2 {
+    - codeErreur : String
+    --
+    + BusinessException(message : String)
+    + BusinessException(codeErreur : String, message : String)
+    + getCodeErreur() : String
+  }
+}
+
+VehiculeService --> VehiculeDAO
+VehiculeService --> LocationDAO
+ClientService --> ClientDAO
+ClientService --> LocationDAO
+LocationService --> LocationDAO
+LocationService --> VehiculeDAO
+LocationService --> ClientDAO
+
+VehiculeService ..> BusinessException : <<throws>>
+ClientService ..> BusinessException : <<throws>>
+LocationService ..> BusinessException : <<throws>>
+
+@enduml

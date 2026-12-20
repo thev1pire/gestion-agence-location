@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="580" viewBox="0 0 1140 580">
+  <defs>
+    <style>
+      .outer-frame { fill: #ffffff; stroke: #2c4770; stroke-width: 2; }
+      .panel { fill: #fafafa; stroke: #8c96a4; stroke-width: 1.4; rx: 8; ry: 8; }
+      .inner-card { fill: #ffffff; stroke: #eceff3; stroke-width: 1; rx: 6; ry: 6; }
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #2d3138; text-anchor: middle; letter-spacing: 0.4px; }
+      .label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13.5px; font-weight: 500; fill: #374151; }
+      .th { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12.5px; font-weight: 600; fill: #4b5563; }
+      .td { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12.5px; fill: #2d3138; }
+      .muted { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11.5px; fill: #6b7280; }
+      .input { fill: #ffffff; stroke: #9ca3af; stroke-width: 1.2; rx: 6; ry: 6; }
+      .summary-box { fill: #f9fafb; stroke: #9ca3af; stroke-width: 1.2; stroke-dasharray: 4 3; rx: 6; ry: 6; }
+      .btn { fill: #f9fafb; stroke: #9ca3af; stroke-width: 1.2; rx: 6; ry: 6; }
+      .btn-text { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 500; fill: #1f2937; text-anchor: middle; }
+      .btn-sm { fill: #ffffff; stroke: #9ca3af; stroke-width: 1.1; rx: 5; ry: 5; }
+      .btn-sm-text { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11.5px; fill: #374151; text-anchor: middle; }
+      .page-box { fill: #ffffff; stroke: #9ca3af; stroke-width: 1.1; rx: 5; ry: 5; }
+      .page-box-active { fill: #f3f4f6; stroke: #4b5563; stroke-width: 1.3; rx: 5; ry: 5; }
+      .row-line { stroke: #f1f3f5; stroke-width: 1; }
+      .pill { fill: #f3f4f6; stroke: #9ca3af; stroke-width: 1; rx: 10; ry: 10; }
+      .pill-text { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #374151; text-anchor: middle; }
+      .total-bold { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #111827; }
+    </style>
+  </defs>
+
+  <!-- Cadre bleu extérieur -->
+  <rect x="6" y="6" width="1128" height="568" class="outer-frame"/>
+
+  <!-- ==================== PANNEAU 1 : SUIVI DES LOCATIONS ==================== -->
+  <rect x="24" y="24" width="346" height="532" class="panel"/>
+  <text x="197" y="72" class="title">SUIVI DES LOCATIONS</text>
+
+  <!-- Filtres rapides + Add -->
+  <rect x="42" y="102" width="184" height="38" class="input"/>
+  <text x="56" y="126" class="muted">Statut : En cours</text>
+  <polyline points="208,118 213,124 218,118" fill="none" stroke="#4b5563" stroke-width="1.6"/>
+
+  <rect x="236" y="102" width="116" height="38" class="btn"/>
+  <text x="294" y="126" class="btn-text">+ Location</text>
+
+  <!-- Tableau -->
+  <rect x="38" y="164" width="318" height="260" class="inner-card"/>
+  <text x="48" y="194" class="th">ID</text>
+  <text x="78" y="194" class="th">Client</text>
+  <text x="152" y="194" class="th">Véhicule</text>
+  <text x="220" y="194" class="th">Total</text>
+  <text x="288" y="194" class="th">Action</text>
+  <line x1="44" y1="206" x2="348" y2="206" class="row-line"/>
+
+  <text x="48" y="242" class="td">01</text>
+  <text x="78" y="242" class="td">Y. Alami</text>
+  <text x="152" y="242" class="td">Clio 5</text>
+  <text x="220" y="242" class="td">1750 DH</text>
+  <rect x="284" y="224" width="62" height="26" class="btn-sm"/>
+  <text x="315" y="241" class="btn-sm-text">Clôturer</text>
+  <line x1="44" y1="264" x2="348" y2="264" class="row-line"/>
+
+  <text x="48" y="300" class="td">02</text>
+  <text x="78" y="300" class="td">S. Idrissi</text>
+  <text x="152" y="300" class="td">Golf 8</text>
+  <text x="220" y="300" class="td">5400 DH</text>
+  <rect x="284" y="282" width="62" height="26" class="btn-sm"/>
+  <text x="315" y="299" class="btn-sm-text">Clôturer</text>
+  <line x1="44" y1="322" x2="348" y2="322" class="row-line"/>
+
+  <text x="48" y="358" class="td">03</text>
+  <text x="78" y="358" class="td">S. Tazi</text>
+  <text x="152" y="358" class="td">Logan</text>
+  <text x="220" y="358" class="td">2700 DH</text>
+  <rect x="284" y="340" width="62" height="26" class="btn-sm"/>
+  <text x="315" y="357" class="btn-sm-text">View</text>
+
+  <!-- Pagination -->
+  <text x="116" y="486" class="label">&lt;</text>
+  <rect x="138" y="466" width="32" height="30" class="page-box-active"/>
+  <text x="154" y="486" class="btn-sm-text">1</text>
+  <rect x="180" y="466" width="32" height="30" class="page-box"/>
+  <text x="196" y="486" class="btn-sm-text">2</text>
+  <rect x="222" y="466" width="32" height="30" class="page-box"/>
+  <text x="238" y="486" class="btn-sm-text">3</text>
+  <text x="268" y="486" class="label">&gt;</text>
+
+  <!-- ==================== PANNEAU 2 : CRÉER LOCATION ==================== -->
+  <rect x="397" y="24" width="346" height="532" class="panel"/>
+  <text x="570" y="72" class="title">CRÉER UNE LOCATION</text>
+
+  <rect x="421" y="102" width="298" height="422" class="inner-card"/>
+
+  <text x="441" y="134" class="label">Client</text>
+  <rect x="441" y="142" width="258" height="32" class="input"/>
+  <text x="453" y="163" class="muted">Alami Youssef (AB1234)</text>
+  <polyline points="680,155 685,161 690,155" fill="none" stroke="#4b5563" stroke-width="1.6"/>
+
+  <text x="441" y="198" class="label">Véhicule</text>
+  <rect x="441" y="206" width="258" height="32" class="input"/>
+  <text x="453" y="227" class="muted">Dacia Logan — 300 DH/j [Dispo]</text>
+  <polyline points="680,219 685,225 690,219" fill="none" stroke="#4b5563" stroke-width="1.6"/>
+
+  <!-- Date Debut & Date Fin côte à côte -->
+  <text x="441" y="262" class="label">Date Début</text>
+  <rect x="441" y="270" width="122" height="32" class="input"/>
+  <text x="451" y="291" class="muted">2026-05-01</text>
+
+  <text x="577" y="262" class="label">Date Fin (&gt; Début)</text>
+  <rect x="577" y="270" width="122" height="32" class="input"/>
+  <text x="587" y="291" class="muted">2026-05-11</text>
+
+  <!-- Encadré Calcul Automatique + Remise > 7j -->
+  <rect x="441" y="320" width="258" height="126" class="summary-box"/>
+  <text x="455" y="344" class="th">Calcul Automatique (Service)</text>
+  <text x="455" y="368" class="muted">Durée : 10 jours × 300 DH = 3 000 DH</text>
+  <text x="455" y="390" class="muted">Remise (&gt; 7 jours) : -10 % (-300 DH)</text>
+  <line x1="455" y1="404" x2="685" y2="404" stroke="#d1d5db" stroke-width="1"/>
+  <text x="455" y="430" class="total-bold">TOTAL NET : 2 700,00 DH</text>
+
+  <rect x="441" y="472" width="122" height="38" class="btn"/>
+  <text x="502" y="496" class="btn-text">Save</text>
+
+  <rect x="577" y="472" width="122" height="38" class="btn"/>
+  <text x="638" y="496" class="btn-text">Cancel</text>
+
+  <!-- ==================== PANNEAU 3 : DÉTAILS & CLÔTURE ==================== -->
+  <rect x="770" y="24" width="346" height="532" class="panel"/>
+  <text x="943" y="72" class="title">DÉTAILS &amp; CLÔTURE</text>
+
+  <rect x="794" y="102" width="298" height="422" class="inner-card"/>
+
+  <text x="814" y="140" class="label">ID</text>
+  <text x="902" y="140" class="label">002</text>
+  <rect x="988" y="122" width="84" height="24" class="pill"/>
+  <text x="1030" y="138" class="pill-text">EN_COURS</text>
+
+  <text x="814" y="188" class="label">Client</text>
+  <rect x="902" y="168" width="170" height="30" class="input"/>
+  <text x="912" y="188" class="muted">Idrissi Sara</text>
+
+  <text x="814" y="236" class="label">Véhicule</text>
+  <rect x="902" y="216" width="170" height="30" class="input"/>
+  <text x="912" y="236" class="muted">VW Golf 8 (Loué)</text>
+
+  <text x="814" y="284" class="label">Période</text>
+  <rect x="902" y="264" width="170" height="30" class="input"/>
+  <text x="912" y="284" class="muted">10 jours (-10%)</text>
+
+  <text x="814" y="332" class="label">Montant</text>
+  <rect x="902" y="312" width="170" height="30" class="input"/>
+  <text x="912" y="332" class="td">5 400,00 DH</text>
+
+  <rect x="814" y="366" width="258" height="72" class="summary-box"/>
+  <text x="943" y="394" class="th" text-anchor="middle">Action automatique à la clôture :</text>
+  <text x="943" y="416" class="muted" text-anchor="middle">Location → CLOTUREE</text>
+  <text x="943" y="432" class="muted" text-anchor="middle">Véhicule → DISPONIBLE</text>
+
+  <rect x="814" y="472" width="122" height="38" class="btn"/>
+  <text x="875" y="496" class="btn-text">Clôturer</text>
+
+  <rect x="950" y="472" width="122" height="38" class="btn"/>
+  <text x="1011" y="496" class="btn-text">Retour</text>
+</svg>

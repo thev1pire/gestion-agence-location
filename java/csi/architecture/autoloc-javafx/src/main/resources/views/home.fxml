@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Étape 3.1 : Vue Accueil & Navigation (éditable dans Scene Builder) -->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.autoloc.controllers.HomeController">
+
+    <left>
+        <VBox styleClass="sidebar" prefWidth="220" spacing="10">
+            <Label text="AutoLoc Pro" style="-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;"/>
+            <Button text="Catalogue Véhicules" maxWidth="Infinity" styleClass="nav-button" onAction="#goToVehicules"/>
+            <Button text="Gestion Clients" maxWidth="Infinity" styleClass="nav-button" onAction="#goToClients"/>
+            <Button text="Locations &amp; Clôture" maxWidth="Infinity" styleClass="nav-button" onAction="#goToLocations"/>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox spacing="20">
+            <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+            <Label text="Tableau de Bord — Agence de Location de Voitures"
+                   style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+            <HBox spacing="16">
+                <VBox spacing="6" style="-fx-background-color: white; -fx-padding: 16; -fx-background-radius: 8;">
+                    <Label text="Total Véhicules"/>
+                    <Label fx:id="lblTotalVehicules" text="0" style="-fx-font-size: 24px; -fx-font-weight: bold;"/>
+                </VBox>
+                <VBox spacing="6" style="-fx-background-color: white; -fx-padding: 16; -fx-background-radius: 8;">
+                    <Label text="Disponibles"/>
+                    <Label fx:id="lblVehiculesDisponibles" text="0" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #047857;"/>
+                </VBox>
+                <VBox spacing="6" style="-fx-background-color: white; -fx-padding: 16; -fx-background-radius: 8;">
+                    <Label text="Locations en Cours"/>
+                    <Label fx:id="lblLocationsEnCours" text="0" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #2563eb;"/>
+                </VBox>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

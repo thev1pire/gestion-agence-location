@@ -1,0 +1,54 @@
+@startsalt
+{+
+  {
+    {+
+      <b>GESTION VEHICULES</b>
+      ..
+      {
+        "Search...          " | [Add Vehicule]
+      }
+      [X] Disponibles uniquement
+      {-
+        <b>ID</b> | <b>Vehicule</b> | <b>Statut</b> | <b>Actions</b>
+        01 | Dacia Logan  | Disponible | [View]
+        02 | Clio 5       | Loue       | [View]
+        03 | Peugeot 2008 | Disponible | [View]
+      }
+      ..
+      {
+        [<] | [1] | [2] | [3] | [>]
+      }
+    } | {+
+      <b>AJOUTER VEHICULE</b>
+      ..
+      Immatriculation
+      "12345-A-26               "
+      Marque et Modele
+      "Dacia Logan              "
+      Prix / Jour (DH)
+      "300.00                   "
+      Categorie
+      ^Berline                  ^
+      ..
+      {
+        [   Save   ] | [  Cancel  ]
+      }
+    } | {+
+      <b>DETAILS VEHICULE</b>
+      ..
+      {
+        ID          | 001
+        Immat.      | "12345-A-26      "
+        Modele      | "Dacia Logan     "
+        Prix / Jour | "300.00          "
+        Categorie   | ^Berline         ^
+        Statut      | "DISPONIBLE      "
+      }
+      ..
+      {
+        [  Update  ] | [  Delete  ]
+      }
+    }
+  }
+}
+@endsalt

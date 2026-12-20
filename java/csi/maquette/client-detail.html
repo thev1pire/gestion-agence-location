@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoLoc Pro — Fiche Détails Client (Maquette JavaFX)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="fx-window">
+    <div class="fx-titlebar">
+      <div class="fx-titlebar-left">
+        <span class="fx-app-icon">A</span>
+        <span>AutoLoc Pro — Gestion de Location de Voitures (Agence Locale)</span>
+        <span class="fx-titlebar-meta">| client_detail_view.fxml</span>
+      </div>
+      <div class="fx-win-controls">
+        <span>—</span><span>□</span><span class="close">✕</span>
+      </div>
+    </div>
+
+    <div class="fx-shell">
+      <aside class="fx-sidebar">
+        <div class="brand-box">
+          <div class="brand-name">Auto<span>Loc</span> Pro</div>
+          <div class="brand-sub">Agence Locale • JavaFX 21</div>
+        </div>
+
+        <div class="nav-section-label">Navigation (SceneManager)</div>
+        <nav class="sidebar-nav">
+          <a href="accueil.html" class="sidebar-link"><span class="sidebar-link-main">🏠 Accueil / Dashboard</span></a>
+          <a href="index.html" class="sidebar-link">
+            <span class="sidebar-link-main">🚗 Catalogue Véhicules</span>
+            <span class="sidebar-pill" id="sideVehCount">0/0</span>
+          </a>
+          <a href="clients.html" class="sidebar-link active">
+            <span class="sidebar-link-main">👤 Gestion Clients</span>
+            <span class="sidebar-pill" id="sideCliCount">0</span>
+          </a>
+          <a href="locations.html" class="sidebar-link">
+            <span class="sidebar-link-main">📋 Locations &amp; Clôture</span>
+            <span class="sidebar-pill" id="sideLocCount">0</span>
+          </a>
+          <a href="exceptions.html" class="sidebar-link"><span class="sidebar-link-main">⚠️ Scénarios Erreurs</span></a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <strong>Fiche Client</strong>
+          Unicité CIN &amp; N° Permis garantie par <code>ClientService</code>.<br />
+          <span class="tag-rule">ERR-10 | ERR-12</span>
+        </div>
+      </aside>
+
+      <main class="fx-main">
+        <section class="kpi-strip">
+          <div class="kpi-card"><span class="kpi-label">Total Parc</span><span class="kpi-value" id="kpiTotalVeh">0</span></div>
+          <div class="kpi-card green"><span class="kpi-label">Disponibles</span><span class="kpi-value" id="kpiDispo">0</span></div>
+          <div class="kpi-card red"><span class="kpi-label">Actuellement Loués</span><span class="kpi-value" id="kpiLoues">0</span></div>
+          <div class="kpi-card amber"><span class="kpi-label">Locations En Cours</span><span class="kpi-value" id="kpiEnCours">0</span></div>
+          <div class="kpi-card blue"><span class="kpi-label">Chiffre d'Affaires</span><span class="kpi-value" id="kpiCA">0 DH</span></div>
+        </section>
+
+        <div class="fx-content">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title" id="cliDetailTitle">Fiche Détails Client</h1>
+              <p class="page-subtitle">Mise à jour des pièces officielles (CIN, permis), suivi financier et contrats associés</p>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center">
+              <select id="cliSelector" class="select"></select>
+              <a href="clients.html" class="btn btn-outline">← Retour Clients</a>
+            </div>
+          </div>
+
+          <div class="location-top-grid">
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Dossier Client (ID <span id="lblCliId" class="mono">001</span>)</span>
+                <span id="lblInscrit" style="font-size:12px; color:var(--text-muted)"></span>
+              </div>
+              <div class="card-body">
+                <form id="detailCliForm">
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label for="cCin">CIN *</label>
+                      <input type="text" id="cCin" class="input mono" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="cPermis">N° Permis *</label>
+                      <input type="text" id="cPermis" class="input mono" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="cNom">Nom *</label>
+                      <input type="text" id="cNom" class="input" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="cPrenom">Prénom *</label>
+                      <input type="text" id="cPrenom" class="input" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="cTel">Téléphone *</label>
+                      <input type="text" id="cTel" class="input" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="cEmail">Email</label>
+                      <input type="email" id="cEmail" class="input" />
+                    </div>
+                  </div>
+                  <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Update (Enregistrer)</button>
+                    <button type="button" class="btn btn-danger" id="btnDeleteCli">Delete (Supprimer)</button>
+                    <a href="locations.html" id="btnNewLocCli" class="btn btn-success" style="margin-left:auto">+ Nouvelle Location</a>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Contrats du Client</span>
+                <strong id="cliTotalSpent" style="color:var(--primary); font-size:13.5px">0,00 DH</strong>
+              </div>
+              <div class="table-wrap">
+                <table class="fx-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Véhicule</th>
+                      <th>Période</th>
+                      <th>Total</th>
+                      <th>Statut</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cliHistoryBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fx-statusbar">
+          <span><span class="status-dot"></span>Protection d'intégrité : un client ayant des contrats ne peut pas être supprimé</span>
+          <span>ClientController → ClientService</span>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="app-state.js"></script>
+  <script>
+    initMockupChrome('client-detail');
+
+    const selector = document.getElementById('cliSelector');
+    let currentCliId = null;
+
+    function loadSelector() {
+      const list = AppService.listerClients();
+      selector.innerHTML = list.map(c =>
+        `<option value="${c.id}">#${String(c.id).padStart(3,'0')} — ${c.nom} ${c.prenom} (${c.cin})</option>`
+      ).join('');
+      const params = new URLSearchParams(window.location.search);
+      const urlId = Number(params.get('id'));
+      currentCliId = (urlId && list.some(c => c.id === urlId)) ? urlId : (list[0] ? list[0].id : null);
+      selector.value = currentCliId;
+    }
+
+    function renderDetail() {
+      const c = AppService.listerClients().find(x => x.id === Number(currentCliId));
+      if (!c) return;
+
+      document.getElementById('cliDetailTitle').textContent = `Fiche Client — ${c.nom} ${c.prenom}`;
+      document.getElementById('lblCliId').textContent = String(c.id).padStart(3, '0');
+      document.getElementById('lblInscrit').textContent = `Inscrit le ${c.dateInscription}`;
+      document.getElementById('cCin').value = c.cin;
+      document.getElementById('cPermis').value = c.numeroPermis;
+      document.getElementById('cNom').value = c.nom;
+      document.getElementById('cPrenom').value = c.prenom;
+      document.getElementById('cTel').value = c.telephone;
+      document.getElementById('cEmail').value = c.email || '';
+      document.getElementById('btnNewLocCli').href = `locations.html?clientId=${c.id}`;
+
+      const locs = AppService.listerLocations().filter(l => l.clientId === c.id);
+      const spent = locs.reduce((s, l) => s + Number(l.montantTotal), 0);
+      document.getElementById('cliTotalSpent').textContent = `Total cumulé : ${formatMoney(spent)}`;
+
+      document.getElementById('cliHistoryBody').innerHTML = locs.length === 0
+        ? `<tr><td colspan="5" class="empty-state">Aucun contrat enregistré pour ce client.</td></tr>`
+        : locs.map(l => `
+          <tr>
+            <td class="mono"><a href="location-detail.html?id=${l.id}" style="color:var(--primary); text-decoration:none">#${String(l.id).padStart(3,'0')}</a></td>
+            <td>${l.vehicule ? l.vehicule.marque + ' ' + l.vehicule.modele : '—'}</td>
+            <td class="mono" style="font-size:11.5px">${l.dateDebut} → ${l.dateFin}</td>
+            <td class="price-cell">${formatMoney(l.montantTotal)}</td>
+            <td><span class="badge ${l.statut === 'EN_COURS' ? 'badge-encours' : 'badge-cloturee'}">${l.statut === 'EN_COURS' ? 'EN COURS' : 'CLÔTURÉE'}</span></td>
+          </tr>
+        `).join('');
+
+      refreshKpiStrip();
+    }
+
+    document.getElementById('detailCliForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      try {
+        AppService.ajouterOuModifierClient({
+          id: Number(currentCliId),
+          cin: document.getElementById('cCin').value,
+          numeroPermis: document.getElementById('cPermis').value,
+          nom: document.getElementById('cNom').value,
+          prenom: document.getElementById('cPrenom').value,
+          telephone: document.getElementById('cTel').value,
+          email: document.getElementById('cEmail').value
+        });
+        loadSelector();
+        selector.value = currentCliId;
+        renderDetail();
+        showFxAlert({ type: 'success', header: 'Fiche client mise à jour', message: 'Les coordonnées ont été enregistrées.' });
+      } catch (err) {
+        showFxAlert({ type: 'warning', header: 'Erreur ClientService', message: err.message, code: err.codeErreur });
+      }
+    });
+
+    document.getElementById('btnDeleteCli').addEventListener('click', () => {
+      try {
+        AppService.supprimerClient(Number(currentCliId));
+        showFxAlert({ type: 'success', header: 'Client supprimé', message: 'Redirection vers la liste clients...' });
+        setTimeout(() => window.location.href = 'clients.html', 900);
+      } catch (err) {
+        showFxAlert({ type: 'warning', header: 'Suppression refusée', message: err.message, code: err.codeErreur || 'ERR-12' });
+      }
+    });
+
+    selector.addEventListener('change', () => { currentCliId = Number(selector.value); renderDetail(); });
+
+    loadSelector();
+    renderDetail();
+  </script>
+</body>
+</html>

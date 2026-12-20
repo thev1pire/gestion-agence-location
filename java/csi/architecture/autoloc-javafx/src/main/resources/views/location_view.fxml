@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!-- Étape 3.1 : Écran 3 — Création et Clôture de Location -->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.autoloc.controllers.LocationController">
+
+    <left>
+        <VBox styleClass="sidebar" prefWidth="220" spacing="10">
+            <Label text="AutoLoc Pro" style="-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;"/>
+            <Button text="Accueil" maxWidth="Infinity" styleClass="nav-button" onAction="#goToHome"/>
+            <Button text="Catalogue Véhicules" maxWidth="Infinity" styleClass="nav-button" onAction="#goToVehicules"/>
+            <Button text="Gestion Clients" maxWidth="Infinity" styleClass="nav-button" onAction="#goToClients"/>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox spacing="14">
+            <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+            <Label text="Création &amp; Clôture de Location" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <ComboBox fx:id="cmbClient" promptText="Choisir Client" prefWidth="200"/>
+                <ComboBox fx:id="cmbVehicule" promptText="Choisir Véhicule" prefWidth="240" onAction="#onCalculerApercu"/>
+                <DatePicker fx:id="dpDateDebut" promptText="Date début" onAction="#onCalculerApercu"/>
+                <DatePicker fx:id="dpDateFin" promptText="Date fin" onAction="#onCalculerApercu"/>
+                <Button text="Créer Location" styleClass="primary-button" onAction="#onCreerLocation"/>
+            </HBox>
+
+            <Label fx:id="lblApercuMontant" text="Sélectionnez un véhicule et des dates pour calculer le devis."
+                   style="-fx-font-weight: bold; -fx-text-fill: #2563eb;"/>
+
+            <TableView fx:id="tableLocations" VBox.vgrow="ALWAYS"/>
+
+            <HBox spacing="10" alignment="CENTER_RIGHT">
+                <Button text="Clôturer la location sélectionnée" styleClass="primary-button" onAction="#onCloturerLocation"/>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

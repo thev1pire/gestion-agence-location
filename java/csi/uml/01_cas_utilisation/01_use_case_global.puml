@@ -1,0 +1,88 @@
+@startuml 01_use_case_global
+title Diagramme de Cas d'Utilisation Global - Gestion de Location de Voitures (Agence Locale)
+left to right direction
+
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #1E3A8A
+  ArrowColor #334155
+  FontSize 12
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #64748B
+  FontStyle bold
+}
+
+actor "Agent d'Agence\n(Gérant)" as Agent
+actor "Client\n(Au comptoir)" as ClientExterne <<Acteur Secondaire>>
+
+rectangle "Système de Gestion de Location de Voitures (Java / JavaFX)" {
+
+  package "Gestion du Parc Automobile (Véhicules)" {
+    usecase "UC01 - Consulter le catalogue\ndes véhicules (statuts temps réel)" as UC01
+    usecase "UC02 - Filtrer les véhicules\ndisponibles uniquement" as UC02
+    usecase "UC03 - Rechercher un véhicule\n(marque, modèle, immatriculation)" as UC03
+    usecase "UC04 - Ajouter un véhicule" as UC04
+    usecase "UC05 - Modifier un véhicule" as UC05
+    usecase "UC06 - Supprimer un véhicule" as UC06
+  }
+
+  package "Gestion des Clients" {
+    usecase "UC07 - Consulter la liste\ndes clients" as UC07
+    usecase "UC08 - Rechercher un client\n(nom, CIN, téléphone)" as UC08
+    usecase "UC09 - Ajouter un client" as UC09
+    usecase "UC10 - Modifier un client" as UC10
+    usecase "UC11 - Supprimer un client" as UC11
+  }
+
+  package "Gestion des Locations & Tarification" {
+    usecase "UC12 - Créer une location" as UC12
+    usecase "UC13 - Vérifier la cohérence des dates\n(dateFin > dateDebut)" as UC13
+    usecase "UC14 - Vérifier la disponibilité du véhicule\n(blocage si déjà Loué)" as UC14
+    usecase "UC15 - Calculer le montant total\n(remise 10% si durée > 7 jours)" as UC15
+    usecase "UC16 - Passer le véhicule au statut\n« Loué » automatiquement" as UC16
+    usecase "UC17 - Consulter les locations\n(en cours / clôturées)" as UC17
+    usecase "UC18 - Clôturer une location" as UC18
+    usecase "UC19 - Remettre le véhicule au statut\n« Disponible » automatiquement" as UC19
+  }
+}
+
+' Relations Agent d'Agence -> Parc
+Agent --> UC01
+Agent --> UC04
+Agent --> UC05
+Agent --> UC06
+UC02 ..> UC01 : <<extend>>
+UC03 ..> UC01 : <<extend>>
+
+' Relations Agent d'Agence -> Clients
+Agent --> UC07
+Agent --> UC09
+Agent --> UC10
+Agent --> UC11
+UC08 ..> UC07 : <<extend>>
+
+' Relations Agent d'Agence -> Locations
+Agent --> UC12
+Agent --> UC17
+Agent --> UC18
+
+' Relations <<include>> Création de location
+UC12 ..> UC13 : <<include>>
+UC12 ..> UC14 : <<include>>
+UC12 ..> UC15 : <<include>>
+UC12 ..> UC16 : <<include>>
+
+' Relations <<include>> Clôture de location
+UC18 ..> UC19 : <<include>>
+
+' Lien acteur secondaire (fournit pièces et restitue véhicule)
+UC09 <-- ClientExterne : fournit CIN/Permis
+UC12 <-- ClientExterne : demande location
+UC18 <-- ClientExterne : restitue véhicule
+
+@enduml

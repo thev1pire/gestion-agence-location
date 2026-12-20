@@ -1,0 +1,73 @@
+@startuml 01_activite_creation_location
+title Diagramme d'Activité - Processus de Création d'une Location & Calcul Automatique
+
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A8A
+  ArrowColor #334155
+  DiamondBackgroundColor #FEFCE8
+  DiamondBorderColor #A16207
+  FontSize 11
+}
+
+|Agent d'Agence|
+start
+:Ouvrir l'écran "Locations";
+:Sélectionner un Client et un Véhicule;
+:Saisir dateDebut et dateFin;
+
+|Interface JavaFX|
+:Déclencher la prévisualisation du devis;
+
+|LocationService (Métier)|
+if (Dates non nulles ET\ndateFin > dateDebut ?) then (Non)
+  :Lever BusinessException\n("Dates incohérentes");
+  |Interface JavaFX|
+  #FEF2F2:Afficher alerte erreur dates;
+  stop
+else (Oui)
+  :Calculer nombreJours =\nDAYS.between(dateDebut, dateFin);
+  :Calculer montantBrut =\nnombreJours × prixParJour;
+  if (nombreJours > 7 ?) then (Oui)
+    #F0FDF4:Appliquer remise automatique (-10%)\nmontantRemise = montantBrut × 0.10;
+  else (Non)
+    :Remise = 0%;
+  endif
+  :Calculer montantTotal =\nmontantBrut - montantRemise;
+endif
+
+|Interface JavaFX|
+:Afficher le récapitulatif et le montant total;
+
+|Agent d'Agence|
+:Cliquer sur "Enregistrer la location";
+
+|LocationService (Métier)|
+:Recharger le véhicule depuis la BDD;
+if (vehicule.statut == DISPONIBLE ?) then (Non [Déjà Loué])
+  :Lever BusinessException\n("Véhicule déjà en cours de location");
+  |Interface JavaFX|
+  #FEF2F2:Bloquer l'opération et afficher\nalerte BusinessException;
+  stop
+else (Oui)
+  |DAO / Base SQL|
+  :Démarrer transaction SQL\n(setAutoCommit(false));
+  :INSERT INTO location\n(statut = 'EN_COURS', montantTotal);
+  :UPDATE vehicule\nSET statut = 'LOUE';
+  if (Exécution SQL réussie ?) then (Oui)
+    #F0FDF4:COMMIT transaction;
+  else (Erreur SQL)
+    #FEF2F2:ROLLBACK transaction;
+    |Interface JavaFX|
+    :Afficher message d'erreur technique;
+    stop
+  endif
+endif
+
+|Interface JavaFX|
+:Rafraîchir tableau des locations,\ncatalogue véhicules et compteurs KPIs;
+#F0FDF4:Afficher confirmation avec montant total;
+stop
+
+@enduml

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!-- Étape 3.1 : Écran 2 — Gestion des Clients -->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.autoloc.controllers.ClientController">
+
+    <left>
+        <VBox styleClass="sidebar" prefWidth="220" spacing="10">
+            <Label text="AutoLoc Pro" style="-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;"/>
+            <Button text="Accueil" maxWidth="Infinity" styleClass="nav-button" onAction="#goToHome"/>
+            <Button text="Catalogue Véhicules" maxWidth="Infinity" styleClass="nav-button" onAction="#goToVehicules"/>
+            <Button text="Locations &amp; Clôture" maxWidth="Infinity" styleClass="nav-button" onAction="#goToLocations"/>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox spacing="14">
+            <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+            <Label text="Gestion des Clients" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <TextField fx:id="txtRecherche" promptText="Rechercher nom, prénom, CIN..." prefWidth="280" onKeyReleased="#onRechercher"/>
+                <Button text="Supprimer sélection" onAction="#onSupprimerClient"/>
+            </HBox>
+
+            <TableView fx:id="tableClients" VBox.vgrow="ALWAYS"/>
+
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <TextField fx:id="txtCin" promptText="CIN"/>
+                <TextField fx:id="txtNom" promptText="Nom"/>
+                <TextField fx:id="txtPrenom" promptText="Prénom"/>
+                <TextField fx:id="txtTelephone" promptText="Téléphone"/>
+                <TextField fx:id="txtEmail" promptText="Email"/>
+                <TextField fx:id="txtPermis" promptText="N° Permis"/>
+                <Button text="Ajouter" styleClass="primary-button" onAction="#onAjouterClient"/>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

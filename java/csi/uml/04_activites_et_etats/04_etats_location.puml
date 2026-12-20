@@ -1,0 +1,34 @@
+@startuml 04_etats_location
+title Diagramme d'États-Transitions - Cycle de Vie d'une Location
+
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A8A
+  ArrowColor #334155
+  FontSize 12
+}
+
+[*] --> EN_COURS : creerLocation()\n[dateFin > dateDebut && vehicule == DISPONIBLE]\n/ calculerMontant (remise 10% si jours > 7)
+
+state EN_COURS #EFF6FF {
+  EN_COURS : entry / vehicule.statut = LOUE
+  EN_COURS : Contrat actif en cours d'exécution
+  EN_COURS : Montant brut, remise et montant total figés
+  EN_COURS : Visible dans le filtre "En cours"
+}
+
+state CLOTUREE #F0FDF4 {
+  CLOTUREE : entry / dateClotureReelle = LocalDate.now()
+  CLOTUREE : entry / vehicule.statut = DISPONIBLE
+  CLOTUREE : Contrat archivé en lecture seule (historique)
+  CLOTUREE : Comptabilisé dans le chiffre d'affaires
+}
+
+EN_COURS --> CLOTUREE : cloturerLocation()\n[confirmation agent]
+
+CLOTUREE --> CLOTUREE : tentative cloturerLocation()\n/ <<throws>> BusinessException ("Déjà clôturée")
+
+CLOTUREE --> [*]
+
+@enduml

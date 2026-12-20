@@ -1,0 +1,89 @@
+@startuml 01_diagramme_composants
+title Diagramme de Composants - Application Desktop de Gestion de Location de Voitures (JavaFX)
+
+skinparam shadowing false
+skinparam componentStyle uml2
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #64748B
+  FontStyle bold
+}
+skinparam component {
+  BackgroundColor #EFF6FF
+  BorderColor #1E3A8A
+}
+
+package "Application Desktop Java (JDK 17/21 + JavaFX 21)" {
+
+  package "Couche Présentation (UI JavaFX)" #F8FAFC {
+    [Vues FXML + CSS\n(main, vehicules, clients, locations)] as Views
+    [MainController] as MainCtrl
+    [VehiculeController] as VehCtrl
+    [ClientController] as CliCtrl
+    [LocationController] as LocCtrl
+    [AlertUtil\n(Gestion Alertes UI)] as AlertUtil
+  }
+
+  package "Couche Métier (Business Logic)" #FEFCE8 {
+    [VehiculeService] as VehSvc
+    [ClientService] as CliSvc
+    [LocationService\n(Calcul, Remise >7j, Dates, Statuts)] as LocSvc
+    [BusinessException] as BusExc #FEF2F2
+  }
+
+  package "Couche Persistance (DAO / JDBC)" #F0FDF4 {
+    [VehiculeDAOImpl] as VehDAO
+    [ClientDAOImpl] as CliDAO
+    [LocationDAOImpl] as LocDAO
+    [DatabaseConnection\n(Connexion & Transactions)] as DbConn
+  }
+
+  package "Tests Automatisés (Hors Production)" #F1F5F9 {
+    [JUnit 5 Test Suite\n(LocationServiceTest, ...)] as Tests
+  }
+}
+
+database "SGBD Relationnel\n(MySQL 8 / SQLite 3)\nTables : vehicule, client, location" as DB
+
+' Relations UI
+Views --> MainCtrl
+MainCtrl --> VehCtrl
+MainCtrl --> CliCtrl
+MainCtrl --> LocCtrl
+
+VehCtrl --> AlertUtil
+CliCtrl --> AlertUtil
+LocCtrl --> AlertUtil
+
+' Relations Contrôleurs -> Services
+VehCtrl --> VehSvc : appels métier
+CliCtrl --> CliSvc : appels métier
+LocCtrl --> LocSvc : devis / création / clôture
+LocCtrl --> VehSvc : liste véhicules
+LocCtrl --> CliSvc : liste clients
+
+' Relations Services -> Exceptions & DAO
+VehSvc ..> BusExc : <<throws>>
+CliSvc ..> BusExc : <<throws>>
+LocSvc ..> BusExc : <<throws>>
+
+VehSvc --> VehDAO
+CliSvc --> CliDAO
+CliSvc --> LocDAO : vérif suppression
+LocSvc --> LocDAO
+LocSvc --> VehDAO : MAJ statut atomique
+LocSvc --> CliDAO : vérif existence
+LocSvc --> DbConn : begin / commit / rollback
+
+' Relations DAO -> Connexion -> BDD
+VehDAO --> DbConn
+CliDAO --> DbConn
+LocDAO --> DbConn
+DbConn --> DB : JDBC Driver\n(PreparedStatement / SQL)
+
+' Tests unitaires sur la couche Service
+Tests ..> LocSvc : teste règles métier
+Tests ..> VehSvc : teste CRUD & unicité
+Tests ..> CliSvc : teste validations
+
+@enduml

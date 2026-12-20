@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maquettes Minimalistes &amp; Codes PlantUML Salt — AutoLoc Pro</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f3f4f6;
+      color: #222;
+      padding: 28px 18px 60px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header {
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+    }
+    h1 { font-size: 20px; font-weight: 700; color: #1f2937; }
+    .sub { font-size: 13.5px; color: #4b5563; margin-top: 5px; }
+    .section-card {
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 18px 20px 20px;
+      margin-bottom: 26px;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .section-title { font-size: 15.5px; font-weight: 700; color: #111827; }
+    .section-meta { font-size: 12px; color: #6b7280; margin-top: 2px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      padding: 7px 12px;
+      border: 1px solid #9ca3af;
+      background: #f9fafb;
+      color: #1f2937;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #e5e7eb; }
+    .btn-dark {
+      background: #1e3a5f;
+      border-color: #1e3a5f;
+      color: #fff;
+    }
+    .btn-dark:hover { background: #152a45; }
+    .preview img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    details {
+      margin-top: 14px;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      background: #f9fafb;
+    }
+    summary {
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1e3a5f;
+      cursor: pointer;
+      user-select: none;
+    }
+    pre {
+      padding: 14px;
+      background: #111827;
+      color: #e5e7eb;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      overflow-x: auto;
+      border-radius: 0 0 6px 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Maquettes Minimalistes (3 Panneaux) &amp; Codes PlantUML Salt</h1>
+      <p class="sub">Style wireframe épuré identique à l'image de référence (Liste + Recherche + Pagination | Formulaire Ajout | Détails Update/Delete) + codes <code>@startsalt</code> prêts pour PlantUML.</p>
+    </header>
+
+    <!-- 1. VÉHICULES -->
+    <section class="section-card">
+      <div class="section-head">
+        <div>
+          <div class="section-title">01. Gestion des Véhicules (Catalogue + Filtre Disponibles | Ajouter | Détails)</div>
+          <div class="section-meta">Fichiers : <code>01_vehicules_minimal.svg</code> &amp; <code>plantuml/01_maquette_vehicules.puml</code></div>
+        </div>
+        <div class="actions">
+          <button class="btn" onclick="copyCode('puml1', this)">Copier PlantUML</button>
+          <button class="btn btn-dark" onclick="exportPng('01_vehicules_minimal.svg', '01_vehicules_minimal.png', 1080, 560)">Télécharger PNG</button>
+        </div>
+      </div>
+      <div class="preview"><img src="01_vehicules_minimal.svg" alt="Maquette minimaliste véhicules"/></div>
+      <details>
+        <summary>Afficher le code PlantUML Salt (01_maquette_vehicules.puml)</summary>
+        <pre id="puml1">@startsalt
+{+
+  {
+    {+
+      &lt;b&gt;GESTION VEHICULES&lt;/b&gt;
+      ..
+      {
+        "Search...          " | [Add Vehicule]
+      }
+      [X] Disponibles uniquement
+      {-
+        &lt;b&gt;ID&lt;/b&gt; | &lt;b&gt;Vehicule&lt;/b&gt; | &lt;b&gt;Statut&lt;/b&gt; | &lt;b&gt;Actions&lt;/b&gt;
+        01 | Dacia Logan  | Disponible | [View]
+        02 | Clio 5       | Loue       | [View]
+        03 | Peugeot 2008 | Disponible | [View]
+      }
+      ..
+      {
+        [&lt;] | [1] | [2] | [3] | [&gt;]
+      }
+    } | {+
+      &lt;b&gt;AJOUTER VEHICULE&lt;/b&gt;
+      ..
+      Immatriculation
+      "12345-A-26               "
+      Marque et Modele
+      "Dacia Logan              "
+      Prix / Jour (DH)
+      "300.00                   "
+      Categorie
+      ^Berline                  ^
+      ..
+      {
+        [   Save   ] | [  Cancel  ]
+      }
+    } | {+
+      &lt;b&gt;DETAILS VEHICULE&lt;/b&gt;
+      ..
+      {
+        ID          | 001
+        Immat.      | "12345-A-26      "
+        Modele      | "Dacia Logan     "
+        Prix / Jour | "300.00          "
+        Categorie   | ^Berline         ^
+        Statut      | "DISPONIBLE      "
+      }
+      ..
+      {
+        [  Update  ] | [  Delete  ]
+      }
+    }
+  }
+}
+@endsalt</pre>
+      </details>
+    </section>
+
+    <!-- 2. CLIENTS -->
+    <section class="section-card">
+      <div class="section-head">
+        <div>
+          <div class="section-title">02. Gestion des Clients (Liste | Ajouter Client | Détails Client)</div>
+          <div class="section-meta">Fichiers : <code>02_clients_minimal.svg</code> &amp; <code>plantuml/02_maquette_clients.puml</code></div>
+        </div>
+        <div class="actions">
+          <button class="btn" onclick="copyCode('puml2', this)">Copier PlantUML</button>
+          <button class="btn btn-dark" onclick="exportPng('02_clients_minimal.svg', '02_clients_minimal.png', 1080, 560)">Télécharger PNG</button>
+        </div>
+      </div>
+      <div class="preview"><img src="02_clients_minimal.svg" alt="Maquette minimaliste clients"/></div>
+      <details>
+        <summary>Afficher le code PlantUML Salt (02_maquette_clients.puml)</summary>
+        <pre id="puml2">@startsalt
+{+
+  {
+    {+
+      &lt;b&gt;GESTION CLIENTS&lt;/b&gt;
+      ..
+      {
+        "Search...          " | [Add Client]
+      }
+      {-
+        &lt;b&gt;ID&lt;/b&gt; | &lt;b&gt;Prenom&lt;/b&gt; | &lt;b&gt;Nom&lt;/b&gt; | &lt;b&gt;Actions&lt;/b&gt;
+        01 | Youssef | Alami   | [View]
+        02 | Sara    | Idrissi | [View]
+        03 | Karim   | Bennani | [View]
+      }
+      ..
+      {
+        [&lt;] | [1] | [2] | [3] | [&gt;]
+      }
+    } | {+
+      &lt;b&gt;AJOUTER CLIENT&lt;/b&gt;
+      ..
+      CIN
+      "AB123456                 "
+      Nom
+      "Alami                    "
+      Prenom
+      "Youssef                  "
+      Telephone
+      "0661223344               "
+      Numero Permis
+      "P-2019-88412             "
+      ..
+      {
+        [   Save   ] | [  Cancel  ]
+      }
+    } | {+
+      &lt;b&gt;DETAILS CLIENT&lt;/b&gt;
+      ..
+      {
+        ID        | 001
+        CIN       | "AB123456        "
+        Nom       | "Alami           "
+        Prenom    | "Youssef         "
+        Telephone | "0661223344      "
+        Permis    | "P-2019-88412    "
+      }
+      ..
+      {
+        [  Update  ] | [  Delete  ]
+      }
+    }
+  }
+}
+@endsalt</pre>
+      </details>
+    </section>
+
+    <!-- 3. LOCATIONS -->
+    <section class="section-card">
+      <div class="section-head">
+        <div>
+          <div class="section-title">03. Gestion des Locations (Suivi | Créer &amp; Calcul Remise &gt; 7j | Détails &amp; Clôture)</div>
+          <div class="section-meta">Fichiers : <code>03_locations_minimal.svg</code> &amp; <code>plantuml/03_maquette_locations.puml</code></div>
+        </div>
+        <div class="actions">
+          <button class="btn" onclick="copyCode('puml3', this)">Copier PlantUML</button>
+          <button class="btn btn-dark" onclick="exportPng('03_locations_minimal.svg', '03_locations_minimal.png', 1080, 560)">Télécharger PNG</button>
+        </div>
+      </div>
+      <div class="preview"><img src="03_locations_minimal.svg" alt="Maquette minimaliste locations"/></div>
+      <details>
+        <summary>Afficher le code PlantUML Salt (03_maquette_locations.puml)</summary>
+        <pre id="puml3">@startsalt
+{+
+  {
+    {+
+      &lt;b&gt;GESTION LOCATIONS&lt;/b&gt;
+      ..
+      {
+        ^Statut : En cours ^ | [Add Location]
+      }
+      {-
+        &lt;b&gt;ID&lt;/b&gt; | &lt;b&gt;Client&lt;/b&gt; | &lt;b&gt;Vehicule&lt;/b&gt; | &lt;b&gt;Actions&lt;/b&gt;
+        01 | Y. Alami   | Clio 5 | [View]
+        02 | S. Idrissi | Golf 8 | [View]
+        03 | S. Tazi    | Logan  | [View]
+      }
+      ..
+      {
+        [&lt;] | [1] | [2] | [3] | [&gt;]
+      }
+    } | {+
+      &lt;b&gt;CREER LOCATION&lt;/b&gt;
+      ..
+      Client
+      ^Alami Youssef (AB1234)   ^
+      Vehicule (Disponible)
+      ^Dacia Logan - 300 DH/j   ^
+      {
+        Date Debut    | Date Fin
+        "2026-05-01 " | "2026-05-11 "
+      }
+      {+
+        &lt;b&gt;Calcul Automatique&lt;/b&gt;
+        Duree : 10 j x 300 = 3000 DH
+        Remise (&gt; 7 jours) : 10%
+        &lt;b&gt;Total Net : 2700.00 DH&lt;/b&gt;
+      }
+      {
+        [   Save   ] | [  Cancel  ]
+      }
+    } | {+
+      &lt;b&gt;DETAILS LOCATION&lt;/b&gt;
+      ..
+      {
+        ID        | 002
+        Client    | "Idrissi Sara    "
+        Vehicule  | "VW Golf 8       "
+        Duree     | "10 jours (-10%) "
+        Total Net | "5400.00 DH      "
+        Statut    | "EN_COURS        "
+      }
+      ..
+      {
+        [ Cloturer ] | [  Retour  ]
+      }
+    }
+  }
+}
+@endsalt</pre>
+      </details>
+    </section>
+
+    <!-- 4. ACCUEIL & EXCEPTIONS -->
+    <section class="section-card">
+      <div class="section-head">
+        <div>
+          <div class="section-title">04. Accueil Agence &amp; Alertes Métier (<code>BusinessException</code>)</div>
+          <div class="section-meta">Fichiers : <code>04_accueil_alertes_minimal.svg</code> &amp; <code>plantuml/04_maquette_accueil_et_exceptions.puml</code></div>
+        </div>
+        <div class="actions">
+          <button class="btn" onclick="copyCode('puml4', this)">Copier PlantUML</button>
+          <button class="btn btn-dark" onclick="exportPng('04_accueil_alertes_minimal.svg', '04_accueil_alertes_minimal.png', 1080, 500)">Télécharger PNG</button>
+        </div>
+      </div>
+      <div class="preview"><img src="04_accueil_alertes_minimal.svg" alt="Maquette minimaliste accueil et alertes"/></div>
+      <details>
+        <summary>Afficher le code PlantUML Salt (04_maquette_accueil_et_exceptions.puml)</summary>
+        <pre id="puml4">@startsalt
+{+
+  {
+    {+
+      &lt;b&gt;ACCUEIL AGENCE&lt;/b&gt;
+      ..
+      {
+        {+
+          &lt;b&gt;   05   &lt;/b&gt;
+          Disponibles
+        } | {+
+          &lt;b&gt;   03   &lt;/b&gt;
+          Loues
+        }
+      }
+      ..
+      [ Catalogue des Vehicules ]
+      [   Gestion des Clients   ]
+      [  Locations et Cloture   ]
+    } | {+
+      &lt;b&gt;ERREUR DATES (ERR-04)&lt;/b&gt;
+      ..
+      {+
+        &lt;b&gt;BusinessException&lt;/b&gt;
+        --
+        La date de fin doit etre
+        strictement posterieure
+        a la date de debut
+        (dateFin &gt; dateDebut).
+        ..
+        [     OK     ]
+      }
+    } | {+
+      &lt;b&gt;VEHICULE LOUE (ERR-06)&lt;/b&gt;
+      ..
+      {+
+        &lt;b&gt;BusinessException&lt;/b&gt;
+        --
+        Operation refusee :
+        ce vehicule est deja en
+        cours de location (LOUE).
+        Choisissez un vehicule libre.
+        ..
+        [     OK     ]
+      }
+    }
+  }
+}
+@endsalt</pre>
+      </details>
+    </section>
+  </div>
+
+  <script>
+    function copyCode(id, btn) {
+      const txt = document.getElementById(id).textContent;
+      navigator.clipboard.writeText(txt).then(() => {
+        const old = btn.textContent;
+        btn.textContent = 'Copié !';
+        setTimeout(() => btn.textContent = old, 1400);
+      });
+    }
+
+    function exportPng(svgFile, pngName, width, height) {
+      const img = new Image();
+      img.onload = function () {
+        const scale = 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = width * scale;
+        canvas.height = height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.scale(scale, scale);
+        ctx.drawImage(img, 0, 0, width, height);
+        const link = document.createElement('a');
+        link.download = pngName;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      };
+      img.src = svgFile;
+    }
+  </script>
+</body>
+</html>

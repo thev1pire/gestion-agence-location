@@ -1,0 +1,1076 @@
+================================================================================
+              CAHIER DES CHARGES & ANALYSE COMPLÈTE DU PROJET
+        SYSTÈME DE GESTION DE LOCATION DE VOITURES (AGENCE LOCALE)
+================================================================================
+
+Matière / Module : Conception des Systèmes d'Information (CSI)
+Sujet            : Conception et Réalisation d'une Application Desktop de
+                   Gestion de Location de Voitures pour une Agence Locale
+Architecture     : Java (JDK 17/21 LTS) | JavaFX (FXML/CSS) | Architecture en
+                   Couches (Controller -> Service + BusinessException -> DAO)
+Base de Données  : Relationnelle (MySQL / SQLite via JDBC) — 3 Tables
+Date             : 2026
+
+================================================================================
+TABLE DES MATIÈRES
+================================================================================
+1.  PRÉSENTATION GÉNÉRALE ET CAHIER DES CHARGES
+2.  ÉTUDE DE L'EXISTANT ET IDENTIFICATION DES ACTEURS
+3.  SPÉCIFICATION DES BESOINS FONCTIONNELS
+4.  SPÉCIFICATION DES BESOINS NON FONCTIONNELS
+5.  RÈGLES DE GESTION (RG) ET EXCEPTIONS MÉTIER (BusinessException)
+6.  ANALYSE ET CONCEPTION UML (BASE POUR LES DIAGRAMMES DU DOSSIER /uml)
+7.  MODÈLE LOGIQUE DE DONNÉES (MLD) ET SCHÉMA SQL (3 TABLES)
+8.  ARCHITECTURE TECHNIQUE ET CHOIX TECHNOLOGIQUES (JAVA + JAVAFX)
+9.  SPÉCIFICATION DE LA COUCHE MÉTIER (SERVICES, DAO & TRANSACTIONS)
+10. INVENTAIRE DES ÉCRANS JAVAFX (POUR LE DOSSIER /maquette)
+11. STRATÉGIE DE TESTS (JUNIT) ET PACKAGING DE L'APPLICATION
+12. PLANIFICATION DU PROJET ET STRUCTURE DU RAPPORT FINAL
+
+
+================================================================================
+1. PRÉSENTATION GÉNÉRALE ET CAHIER DES CHARGES
+================================================================================
+
+1.1 Contexte et Problématique
+-----------------------------
+Dans une agence locale de location de voitures, le suivi quotidien du parc
+automobile, des dossiers clients et des contrats de location s'effectue encore
+fréquemment à l'aide de registres papier ou de fichiers tableurs (Excel) peu
+structurés.
+
+Cette gestion manuelle expose l'agence à plusieurs dysfonctionnements majeurs :
+  - Erreurs de calcul du montant de la location (oubli d'un jour, erreur sur
+    l'application des remises longue durée, incohérence de tarif).
+  - Manque de visibilité en temps réel sur l'état exact du parc : difficulté à
+    savoir instantanément quels véhicules sont disponibles et lesquels sont
+    actuellement loués.
+  - Risque critique de double location : proposer ou louer par erreur un
+    véhicule qui est déjà sorti chez un autre client.
+  - Saisie de dates incohérentes (date de fin antérieure ou égale à la date de
+    début) non détectée à temps.
+  - Oubli de remettre un véhicule en statut « Disponible » après son retour en
+    agence, entraînant une perte directe de chiffre d'affaires.
+  - Perte de temps lors de la recherche des informations d'un client récurrent
+    (CIN, numéro de permis, téléphone) ou de l'historique des locations.
+
+1.2 Besoin Réel et Objectifs du Projet
+--------------------------------------
+Besoin réel :
+  Automatiser le calcul du prix de location (incluant la remise longue durée)
+  et suivre en temps réel quels véhicules sont disponibles ou en cours de
+  location, tout en empêchant strictement les erreurs métier grâce à une couche
+  Service robuste.
+
+Objectifs précis de l'application JavaFX :
+  1. Centraliser et gérer le catalogue des véhicules avec mise à jour en temps
+     réel de leur disponibilité (Disponible / Loué) et filtrage instantané.
+  2. Gérer efficacement le fichier clients (création, modification, recherche,
+     unicité des pièces d'identité et du permis de conduire).
+  3. Automatiser intégralement le cycle d'une location :
+       - Contrôle strict de la cohérence des dates (dateFin > dateDebut).
+       - Calcul automatique du nombre de jours et du montant total avec
+         application automatique d'une remise lorsque la durée dépasse 7 jours.
+       - Blocage immédiat si le véhicule choisi est déjà loué.
+       - Transition automatique du statut du véhicule :
+         « Disponible » -> « Loué » à la création, puis « Loué » -> « Disponible »
+         à la clôture de la location.
+  4. Isoler toute la logique métier dans une couche Service dédiée levant des
+     exceptions métier typées (`BusinessException`), clairement restituées à
+     l'utilisateur dans l'interface JavaFX.
+
+1.3 Périmètre et Livrables Attendus
+-----------------------------------
+  1. Cahier des charges et document d'analyse détaillé (présent document).
+  2. Dossier d'Analyse et Conception UML (dossier /uml).
+  3. Maquettes des 3 écrans JavaFX (dossier /maquette).
+  4. Application Desktop JavaFX fonctionnelle reposant sur 3 tables SQL
+     (`Vehicule`, `Client`, `Location`) :
+       - Écran 1 : Catalogue des véhicules (avec filtre « Disponibles »).
+       - Écran 2 : Gestion des clients.
+       - Écran 3 : Création et clôture de location (avec calcul en direct).
+  5. Suite de tests unitaires (JUnit 5) validant les règles métier et les cas
+     de `BusinessException`.
+  6. Rapport final structuré et démonstration lors de la soutenance.
+
+
+================================================================================
+2. ÉTUDE DE L'EXISTANT ET IDENTIFICATION DES ACTEURS
+================================================================================
+
+2.1 Limites de la Gestion Manuelle vs Solution Proposée
+-------------------------------------------------------
+  +-----------------------------------+----------------------------------------+
+  | Gestion Classique (Papier/Excel)  | Solution Proposée (Java + JavaFX)      |
+  +-----------------------------------+----------------------------------------+
+  | Calcul manuel du prix et remises  | Calcul automatique + remise > 7 jours  |
+  | Disponibilité vérifiée sur papier | Suivi temps réel (Disponible / Loué)   |
+  | Risque de louer un véhicule loué  | Blocage strict via BusinessException   |
+  | Erreurs de saisie sur les dates   | Validation dateFin > dateDebut auto    |
+  | Statut oublié au retour voiture   | Clôture atomique -> retour Disponible  |
+  | Recherche lente des clients       | Recherche instantanée multi-critères   |
+  +-----------------------------------+----------------------------------------+
+
+2.2 Identification des Acteurs
+------------------------------
+L'application étant un outil interne exploité au comptoir de l'agence locale,
+elle distingue un acteur principal direct et un acteur secondaire indirect :
+
+  1. Agent d'Agence / Gérant (Acteur Principal — Utilisateur du système)
+     - Gère le parc de véhicules (ajouter, modifier, supprimer un véhicule).
+     - Consulte le catalogue et filtre les véhicules disponibles en un clic.
+     - Enregistre et met à jour les fiches clients.
+     - Crée une nouvelle location (sélection client, véhicule disponible, dates)
+       en visualisant le prix et la remise calculés automatiquement.
+     - Suit les locations en cours et procède à leur clôture lors de la
+       restitution du véhicule.
+
+  2. Client de l'Agence (Acteur Secondaire — Bénéficiaire externe)
+     - Ne manipule pas directement l'application JavaFX.
+     - Fournit ses pièces justificatives (CIN, permis de conduire, coordonnées)
+       à l'agent au comptoir, choisit un véhicule disponible, règle le montant
+       calculé et restitue le véhicule à la fin de la location.
+
+
+================================================================================
+3. SPÉCIFICATION DES BESOINS FONCTIONNELS
+================================================================================
+
+Les besoins fonctionnels sont structurés en 4 modules cohérents avec les
+3 écrans JavaFX demandés.
+
+3.1 Module 1 : Gestion du Catalogue des Véhicules
+-------------------------------------------------
+  - EF-01 : Afficher la liste complète des véhicules de l'agence dans un
+            tableau clair (Immatriculation, Marque, Modèle, Année, Catégorie,
+            Prix/Jour, Statut visuel).
+  - EF-02 : Filtrer instantanément le catalogue pour n'afficher que les
+            véhicules dont le statut est « Disponible » (case à cocher ou
+            bouton bascule dédié).
+  - EF-03 : Rechercher un véhicule par mot-clé (immatriculation, marque,
+            modèle) et/ou filtrer par catégorie.
+  - EF-04 : Ajouter un nouveau véhicule au parc (statut initial automatique :
+            « Disponible »).
+  - EF-05 : Modifier les informations d'un véhicule existant (prix journalier,
+            kilométrage, modèle, etc.).
+  - EF-06 : Supprimer un véhicule du catalogue (uniquement s'il n'est pas en
+            cours de location et n'est lié à aucun contrat bloquant).
+  - EF-07 : Empêcher la modification manuelle incohérente du statut « Loué »
+            en dehors du workflow officiel de création/clôture de location.
+
+3.2 Module 2 : Gestion des Clients
+----------------------------------
+  - EF-08 : Afficher la liste des clients enregistrés (CIN, Nom, Prénom,
+            Téléphone, Email, N° Permis).
+  - EF-09 : Rechercher rapidement un client par nom, prénom, CIN ou téléphone.
+  - EF-10 : Ajouter un nouveau client avec validation des champs obligatoires
+            et vérification de l'unicité du CIN et du numéro de permis.
+  - EF-11 : Modifier les coordonnées d'un client existant.
+  - EF-12 : Supprimer un client (bloqué s'il possède une location en cours ou
+            un historique lié).
+  - EF-13 : Consulter le nombre de locations (en cours et passées) associées
+            au client sélectionné.
+
+3.3 Module 3 : Création, Calcul Tarifaire et Clôture de Location
+----------------------------------------------------------------
+  - EF-14 : Sélectionner un client existant et un véhicule pour initier une
+            nouvelle location.
+  - EF-15 : Saisir la date de début (`dateDebut`) et la date de fin (`dateFin`)
+            à l'aide de sélecteurs de calendrier (`DatePicker`).
+  - EF-16 : Prévisualiser en temps réel le détail du calcul dès la sélection
+            du véhicule et des dates :
+              * Nombre de jours de location.
+              * Prix journalier du véhicule.
+              * Montant brut (jours × prix/jour).
+              * Remise longue durée appliquée si durée > 7 jours (taux et
+                montant économisé).
+              * Montant total net à payer.
+  - EF-17 : Valider et enregistrer la location :
+              * Vérifier `dateFin > dateDebut`.
+              * Vérifier que le véhicule est bien « Disponible » (blocage sinon).
+              * Enregistrer la location avec statut « EN_COURS ».
+              * Basculer automatiquement le véhicule au statut « LOUE ».
+  - EF-18 : Consulter la liste des locations avec filtrage par statut
+            (« Toutes », « En cours », « Clôturées »).
+  - EF-19 : Clôturer une location « EN_COURS » lors du retour du véhicule :
+              * Enregistrer la date de clôture réelle.
+              * Passer le statut de la location à « CLOTUREE ».
+              * Remettre automatiquement le véhicule au statut « DISPONIBLE ».
+
+3.4 Module 4 : Suivi Temps Réel (Indicateurs de Synthèse)
+---------------------------------------------------------
+  - EF-20 : Afficher en permanence sur le bandeau supérieur (ou tableau de
+            bord intégré) des compteurs mis à jour en temps réel après chaque
+            opération :
+              * Nombre total de véhicules.
+              * Nombre de véhicules disponibles.
+              * Nombre de véhicules actuellement loués.
+              * Nombre de locations en cours.
+              * Chiffre d'affaires cumulé des locations.
+
+
+================================================================================
+4. SPÉCIFICATION DES BESOINS NON FONCTIONNELS
+================================================================================
+
+  - ENF-01 (Intégrité Métier et Atomicité Transactionnelle) :
+      * La création d'une location et le passage du véhicule à « LOUE » doivent
+        s'exécuter dans une seule transaction SQL (tout réussit ou tout est
+        annulé via `rollback()`). Il en est de même pour la clôture et le
+        retour du véhicule à « DISPONIBLE ».
+      * Aucune règle métier critique ne doit reposer uniquement sur l'interface
+        graphique : la couche Service re-vérifie systématiquement chaque règle.
+
+  - ENF-02 (Gestion Propre des Exceptions) :
+      * Toute violation d'une règle de gestion lève une `BusinessException`
+        portant un message clair et compréhensible en français, affiché via
+        une alerte JavaFX (`AlertType.WARNING` ou `ERROR`) sans jamais faire
+        planter l'application.
+      * Les erreurs techniques (panne BDD, erreur SQL) sont journalisées et
+        distinctes des erreurs métier.
+
+  - ENF-03 (Ergonomie et Expérience Utilisateur JavaFX) :
+      * Interface fluide, moderne et lisible (feuille de style CSS dédiée).
+      * Navigation rapide entre les 3 écrans principaux sans perdre le contexte.
+      * Codes couleurs immédiats sur les statuts :
+          - Badge Vert  : Véhicule « Disponible » / Location « Clôturée ».
+          - Badge Rouge : Véhicule « Loué ».
+          - Badge Bleu/Orange : Location « En cours ».
+      * Rafraîchissement automatique des tableaux et compteurs dès qu'une
+        location est créée ou clôturée.
+
+  - ENF-04 (Performance et Réactivité) :
+      * Temps de réponse inférieur à 200 ms pour les opérations CRUD locales et
+        les filtres.
+      * Filtrage en mémoire via `FilteredList` / `SortedList` de JavaFX pour
+        une réactivité instantanée à la frappe.
+
+  - ENF-05 (Maintenabilité et Séparation des Responsabilités) :
+      * Architecture stricte en couches (UI FXML/Controller -> Service -> DAO ->
+        Base de données) respectant les principes SOLID.
+      * Requêtes SQL exclusivement paramétrées (`PreparedStatement`) pour
+        garantir la sécurité contre les injections SQL.
+
+  - ENF-06 (Portabilité et Simplicité de Déploiement) :
+      * Application Java autonome exécutable sur Windows, Linux ou macOS via
+        JDK 17/21 + JavaFX (avec SQLite embarqué en mode zéro-configuration ou
+        MySQL pour un déploiement agence).
+
+
+================================================================================
+5. RÈGLES DE GESTION (RG) ET EXCEPTIONS MÉTIER (BusinessException)
+================================================================================
+
+5.1 Liste Complète des Règles de Gestion
+----------------------------------------
+
+  --- Règles liées aux Véhicules ---
+  - RG-01 : Chaque véhicule possède une immatriculation unique dans le système.
+  - RG-02 : Le prix journalier d'un véhicule (`prixParJour`) doit être
+            strictement supérieur à 0.
+  - RG-03 : À sa création, un véhicule reçoit automatiquement le statut
+            `DISPONIBLE`.
+  - RG-04 : Un véhicule actuellement au statut `LOUE` ne peut pas être supprimé
+            ni loué une seconde fois.
+
+  --- Règles liées aux Clients ---
+  - RG-05 : Un client doit obligatoirement posséder un nom, un prénom, un
+            numéro de CIN unique, un numéro de téléphone et un numéro de permis
+            de conduire unique.
+  - RG-06 : Un client ayant au moins une location `EN_COURS` (ou enregistrée)
+            ne peut pas être supprimé afin de préserver l'intégrité comptable
+            et contractuelle.
+
+  --- Règles liées aux Dates de Location ---
+  - RG-07 : Les dates `dateDebut` et `dateFin` sont obligatoires (non nulles).
+  - RG-08 : Cohérence stricte des dates : `dateFin` doit être strictement
+            postérieure à `dateDebut` (`dateFin > dateDebut`), ce qui impose
+            une durée minimale de 1 jour (`nombreJours >= 1`).
+  - RG-09 : (Recommandée) Lors de la création d'une nouvelle location,
+            `dateDebut` ne peut pas être antérieure à la date du jour
+            (`dateDebut >= LocalDate.now()`).
+
+  --- Règles liées à la Tarification et à la Remise Automatique ---
+  - RG-10 : La durée de location est calculée automatiquement en jours pleins :
+              `nombreJours = ChronoUnit.DAYS.between(dateDebut, dateFin)`
+  - RG-11 : Le montant brut est calculé automatiquement :
+              `montantBrut = nombreJours * vehicule.prixParJour`
+  - RG-12 : Remise automatique longue durée (seuil strictement supérieur à
+            7 jours) :
+              * Si `nombreJours <= 7` :
+                  `tauxRemise    = 0.00` (0%)
+                  `montantRemise = 0.00`
+                  `montantTotal  = montantBrut`
+              * Si `nombreJours > 7` (à partir du 8e jour inclus) :
+                  `tauxRemise    = 0.10` (10% — constante configurable)
+                  `montantRemise = montantBrut * 0.10`
+                  `montantTotal  = montantBrut - montantRemise`
+  - RG-13 : Le prix journalier appliqué au moment de la création est figé dans
+            la table `Location` (`prixParJourApplique`) afin qu'une future
+            hausse ou baisse de tarif du véhicule ne fausse jamais le montant
+            des contrats existants.
+
+  --- Règles liées au Cycle de Vie et à la Disponibilité Temps Réel ---
+  - RG-14 : Blocage de double location : avant d'enregistrer une location, le
+            service vérifie que `vehicule.statut == DISPONIBLE`. Si le véhicule
+            est déjà `LOUE`, la création est refusée.
+  - RG-15 : Passage automatique à « Loué » : dès qu'une location est créée avec
+            succès, son statut passe à `EN_COURS` et le statut du véhicule
+            associé passe automatiquement à `LOUE` dans la même transaction.
+  - RG-16 : Retour automatique à « Disponible » à la clôture : lors de la
+            clôture d'une location `EN_COURS`, son statut passe à `CLOTUREE`,
+            `dateClotureReelle` est enregistrée à la date du jour, et le statut
+            du véhicule revient automatiquement à `DISPONIBLE`.
+  - RG-17 : Une location déjà au statut `CLOTUREE` ne peut pas être clôturée
+            une seconde fois.
+
+5.2 Exemples Chiffrés du Calcul Tarifaire (RG-10 à RG-12)
+---------------------------------------------------------
+  Tarif du véhicule : Dacia Logan à 300,00 DH / jour (remise = 10% si > 7 jours).
+
+  * Cas 1 : Location de 5 jours (du 01/05 au 06/05) -> 5 <= 7 (pas de remise)
+      - nombreJours   = 5
+      - montantBrut   = 5 × 300,00 = 1 500,00 DH
+      - tauxRemise    = 0% (0,00 DH)
+      - montantTotal  = 1 500,00 DH
+
+  * Cas 2 : Location de 7 jours exacts (du 01/05 au 08/05) -> 7 <= 7 (pas de remise)
+      - nombreJours   = 7
+      - montantBrut   = 7 × 300,00 = 2 100,00 DH
+      - tauxRemise    = 0% (0,00 DH)
+      - montantTotal  = 2 100,00 DH
+
+  * Cas 3 : Location de 10 jours (du 01/05 au 11/05) -> 10 > 7 (remise 10%)
+      - nombreJours   = 10
+      - montantBrut   = 10 × 300,00 = 3 000,00 DH
+      - tauxRemise    = 10% -> montantRemise = 300,00 DH
+      - montantTotal  = 3 000,00 - 300,00 = 2 700,00 DH
+
+5.3 Catalogue des Exceptions Métier (`BusinessException`)
+---------------------------------------------------------
+Toutes les violations ci-dessous déclenchent une `BusinessException` dans la
+couche Service :
+
+  +--------+---------------------------------+----------------------------------+
+  | Code   | Condition déclenchante          | Message retourné à l'utilisateur |
+  +--------+---------------------------------+----------------------------------+
+  | ERR-01 | vehicule == null ou inexistant  | "Le véhicule sélectionné est     |
+  |        |                                 |  introuvable."                   |
+  | ERR-02 | client == null ou inexistant    | "Le client sélectionné est       |
+  |        |                                 |  introuvable."                   |
+  | ERR-03 | dateDebut == null ||            | "Les dates de début et de fin    |
+  |        | dateFin == null                 |  sont obligatoires."             |
+  | ERR-04 | !dateFin.isAfter(dateDebut)     | "La date de fin doit être        |
+  |        | (dateFin <= dateDebut)          |  strictement postérieure à la    |
+  |        |                                 |  date de début."                 |
+  | ERR-05 | dateDebut.isBefore(today)       | "La date de début ne peut pas    |
+  |        |                                 |  être dans le passé."            |
+  | ERR-06 | vehicule.statut == LOUE         | "Opération refusée : ce véhicule |
+  |        |                                 |  est déjà en cours de location." |
+  | ERR-07 | location.statut == CLOTUREE     | "Cette location est déjà         |
+  |        |                                 |  clôturée."                      |
+  | ERR-08 | immatriculation déjà existante  | "Un véhicule avec cette          |
+  |        |                                 |  immatriculation existe déjà."   |
+  | ERR-09 | prixParJour <= 0                | "Le prix journalier doit être    |
+  |        |                                 |  strictement positif."           |
+  | ERR-10 | cin ou numeroPermis déjà pris   | "Un client avec ce CIN ou ce     |
+  |        |                                 |  numéro de permis existe déjà."  |
+  | ERR-11 | suppression véhicule loué       | "Impossible de supprimer un      |
+  |        |                                 |  véhicule actuellement loué."    |
+  | ERR-12 | suppression client lié          | "Impossible de supprimer un      |
+  |        |                                 |  client ayant des locations."    |
+  +--------+---------------------------------+----------------------------------+
+
+
+================================================================================
+6. ANALYSE ET CONCEPTION UML (BASE POUR LES DIAGRAMMES DU DOSSIER /uml)
+================================================================================
+
+Cette section fournit toutes les spécifications nécessaires à la génération des
+diagrammes UML (PlantUML, StarUML, Visual Paradigm ou Draw.io) dans `/uml`.
+
+6.1 Diagramme de Cas d'Utilisation (Use Case)
+---------------------------------------------
+Acteur principal : Agent d'Agence (Gérant)
+
+Cas d'utilisation :
+  [Agent d'Agence]
+    --- Package : Gestion du Parc Automobile ---
+    - Consulter le catalogue des véhicules
+        -- <<extend>>  <-- Filtrer les véhicules disponibles
+        -- <<extend>>  <-- Rechercher un véhicule (marque / modèle / matricule)
+    - Ajouter un véhicule
+    - Modifier un véhicule
+    - Supprimer un véhicule
+
+    --- Package : Gestion des Clients ---
+    - Consulter la liste des clients
+        -- <<extend>>  <-- Rechercher un client
+    - Ajouter un client
+    - Modifier un client
+    - Supprimer un client
+
+    --- Package : Gestion des Locations ---
+    - Créer une location
+        -- <<include>> --> Vérifier la cohérence des dates (dateFin > dateDebut)
+        -- <<include>> --> Vérifier la disponibilité du véhicule
+        -- <<include>> --> Calculer le montant total (avec remise si > 7 jours)
+        -- <<include>> --> Passer le statut du véhicule à « Loué »
+    - Consulter l'historique / les locations en cours
+    - Clôturer une location
+        -- <<include>> --> Remettre le statut du véhicule à « Disponible »
+
+6.2 Description Textuelle des Cas d'Utilisation Majeurs
+-------------------------------------------------------
+
+  A) Cas d'utilisation : Créer une location
+     - Acteur principal : Agent d'Agence
+     - Préconditions    : Au moins un client et un véhicule existent dans le
+                          système.
+     - Postconditions   : Une nouvelle location `EN_COURS` est persistée avec
+                          son montant calculé ; le véhicule est au statut `LOUE`.
+     - Scénario nominal :
+         1. L'agent ouvre l'écran « Locations » et choisit un client.
+         2. L'agent sélectionne un véhicule dans la liste.
+         3. L'agent renseigne `dateDebut` et `dateFin`.
+         4. Le système calcule et affiche en direct le nombre de jours, la
+            remise éventuelle (si > 7 jours) et le montant total.
+         5. L'agent clique sur « Enregistrer la location ».
+         6. Le `LocationService` vérifie la présence des champs et la règle
+            `dateFin > dateDebut`.
+         7. Le `LocationService` recharge le véhicule en base et vérifie que
+            son statut est `DISPONIBLE`.
+         8. Le `LocationService` calcule officiellement le nombre de jours,
+            la remise (10% si `nombreJours > 7`, sinon 0%) et le montant total.
+         9. Dans une transaction SQL unique, le système insère la `Location`
+            (statut `EN_COURS`) et met à jour `Vehicule.statut = LOUE`.
+        10. Le système confirme l'enregistrement, rafraîchit la table des
+            locations et met à jour les compteurs temps réel.
+     - Scénarios d'exceptions (`BusinessException`) :
+         * E1 (Étape 6) : `dateFin <= dateDebut` -> `BusinessException` levée,
+           affichage d'une boîte d'alerte, aucun enregistrement effectué.
+         * E2 (Étape 7) : Véhicule déjà `LOUE` -> `BusinessException` levée,
+           blocage de la location et notification immédiate à l'agent.
+
+  B) Cas d'utilisation : Clôturer une location
+     - Acteur principal : Agent d'Agence
+     - Préconditions    : Une location au statut `EN_COURS` est sélectionnée.
+     - Postconditions   : La location passe au statut `CLOTUREE` avec sa date
+                          de clôture réelle ; le véhicule redevient `DISPONIBLE`.
+     - Scénario nominal :
+         1. L'agent sélectionne une location « En cours » dans le tableau.
+         2. L'agent clique sur « Clôturer la location » et confirme dans la
+            boîte de dialogue.
+         3. Le `LocationService` vérifie que la location existe et est bien
+            `EN_COURS`.
+         4. Dans une transaction SQL unique, le système passe la location à
+            `CLOTUREE` (avec `dateClotureReelle = aujourd'hui`) et met à jour
+            `Vehicule.statut = DISPONIBLE`.
+         5. L'interface se rafraîchit : le véhicule réapparaît immédiatement
+            dans le filtre « Disponibles » du catalogue.
+     - Exception :
+         * E1 (Étape 3) : Location déjà clôturée -> `BusinessException` levée.
+
+  C) Cas d'utilisation : Consulter et Filtrer le Catalogue des Véhicules
+     - Acteur principal : Agent d'Agence
+     - Scénario nominal :
+         1. L'agent ouvre l'écran « Catalogue des Véhicules ».
+         2. Le système affiche tous les véhicules avec un badge coloré indiquant
+            leur statut temps réel (`DISPONIBLE` ou `LOUE`).
+         3. L'agent active la case « Disponibles uniquement » (et saisit
+            éventuellement un filtre marque/modèle).
+         4. Le tableau filtre instantanément la vue pour ne montrer que les
+            véhicules immédiatement louables.
+
+6.3 Diagramme de Classes (Modèle du Domaine + Couches)
+------------------------------------------------------
+
+  --- Énumérations ---
+  1. <<enum>> StatutVehicule
+     - DISPONIBLE
+     - LOUE
+
+  2. <<enum>> StatutLocation
+     - EN_COURS
+     - CLOTUREE
+
+  --- Entités du Domaine (3 Tables) ---
+  3. Vehicule
+     - id : Long (PK)
+     - immatriculation : String (Unique)
+     - marque : String
+     - modele : String
+     - annee : int
+     - categorie : String (ex: "Citadine", "Berline", "SUV", "Utilitaire")
+     - carburant : String (ex: "Essence", "Diesel", "Hybride", "Électrique")
+     - prixParJour : BigDecimal
+     - statut : StatutVehicule
+     + estDisponible() : boolean
+
+  4. Client
+     - id : Long (PK)
+     - cin : String (Unique)
+     - nom : String
+     - prenom : String
+     - telephone : String
+     - email : String
+     - numeroPermis : String (Unique)
+     - dateInscription : LocalDate
+     + getNomComplet() : String
+
+  5. Location
+     - id : Long (PK)
+     - vehicule : Vehicule (FK -> vehicule_id)
+     - client : Client (FK -> client_id)
+     - dateDebut : LocalDate
+     - dateFin : LocalDate
+     - dateClotureReelle : LocalDate (nullable)
+     - nombreJours : long
+     - prixParJourApplique : BigDecimal
+     - tauxRemise : BigDecimal
+     - montantBrut : BigDecimal
+     - montantRemise : BigDecimal
+     - montantTotal : BigDecimal
+     - statut : StatutLocation
+     + estEnCours() : boolean
+
+  --- Exception Métier ---
+  6. BusinessException extends RuntimeException (ou Exception)
+     - codeErreur : String
+     + BusinessException(message : String)
+     + BusinessException(codeErreur : String, message : String)
+     + getCodeErreur() : String
+
+  --- Services Métier ---
+  7. VehiculeService
+     + listerTous() : List<Vehicule>
+     + listerDisponibles() : List<Vehicule>
+     + ajouterVehicule(v : Vehicule) : Vehicule         throws BusinessException
+     + modifierVehicule(v : Vehicule) : Vehicule        throws BusinessException
+     + supprimerVehicule(id : Long) : void              throws BusinessException
+
+  8. ClientService
+     + listerTous() : List<Client>
+     + rechercher(motCle : String) : List<Client>
+     + ajouterClient(c : Client) : Client               throws BusinessException
+     + modifierClient(c : Client) : Client              throws BusinessException
+     + supprimerClient(id : Long) : void                throws BusinessException
+
+  9. LocationService
+     - SEUIL_REMISE_JOURS : int = 7
+     - TAUX_REMISE_LONGUE_DUREE : BigDecimal = 0.10
+     + calculerDevis(vehicule, dateDebut, dateFin) : DevisLocation throws BusinessException
+     + creerLocation(clientId, vehiculeId, dateDebut, dateFin) : Location throws BusinessException
+     + cloturerLocation(locationId : Long) : Location   throws BusinessException
+     + listerToutes() : List<Location>
+     + listerEnCours() : List<Location>
+
+  Relations et Cardinalités entre les 3 Entités :
+    - Client   (1) ---------> (0..*) Location : "effectue"
+    - Vehicule (1) ---------> (0..*) Location : "fait l'objet de"
+    (Un client peut effectuer plusieurs locations au fil du temps ; un véhicule
+     peut être loué plusieurs fois successivement, mais ne peut avoir au maximum
+     qu'une seule location au statut EN_COURS à un instant T.)
+
+6.4 Diagrammes de Séquence à Réaliser (dans /uml)
+-------------------------------------------------
+  1. DS-01 : Création d'une location (cas nominal avec calcul + remise > 7j +
+             passage du véhicule à `LOUE`, + fragments `alt` pour erreur de
+             dates et blocage si véhicule déjà loué via `BusinessException`).
+  2. DS-02 : Clôture d'une location (vérification statut `EN_COURS`, update
+             location `CLOTUREE`, update véhicule `DISPONIBLE` dans une
+             transaction SQL, rafraîchissement JavaFX).
+  3. DS-03 : Consultation et filtrage du catalogue véhicules (filtre
+             « Disponibles uniquement ») + ajout d'un véhicule avec contrôle
+             d'unicité de l'immatriculation.
+
+6.5 Diagrammes d'États-Transitions
+----------------------------------
+
+  A) Cycle de vie d'un Véhicule :
+
+     [Ajout au parc]
+            |
+            v
+     ( DISPONIBLE ) <--- [Clôture de la location] --- ( LOUE )
+            |                                            ^
+            +---- [Création d'une location validée] -----+
+
+  B) Cycle de vie d'une Location :
+
+     [Validation dates + véhicule dispo + calcul prix]
+            |
+            v
+      ( EN_COURS ) ---- [Restitution véhicule / Clôture] ----> ( CLOTUREE ) -> [Fin]
+
+
+================================================================================
+7. MODÈLE LOGIQUE DE DONNÉES (MLD) ET SCHÉMA SQL (3 TABLES)
+================================================================================
+
+7.1 Modèle Logique de Données (MLD)
+-----------------------------------
+Le schéma est volontairement épuré et normalisé autour des **3 tables** :
+
+  VEHICULE (
+      id [PK],
+      immatriculation [UQ, NOT NULL],
+      marque [NOT NULL],
+      modele [NOT NULL],
+      annee [NOT NULL],
+      categorie [NOT NULL],
+      carburant [NOT NULL],
+      prix_par_jour [NOT NULL, CHECK > 0],
+      statut [NOT NULL, DEFAULT 'DISPONIBLE']
+  )
+
+  CLIENT (
+      id [PK],
+      cin [UQ, NOT NULL],
+      nom [NOT NULL],
+      prenom [NOT NULL],
+      telephone [NOT NULL],
+      email,
+      numero_permis [UQ, NOT NULL],
+      date_inscription [NOT NULL]
+  )
+
+  LOCATION (
+      id [PK],
+      vehicule_id [FK -> VEHICULE.id, NOT NULL],
+      client_id [FK -> CLIENT.id, NOT NULL],
+      date_debut [NOT NULL],
+      date_fin [NOT NULL, CHECK date_fin > date_debut],
+      date_cloture_reelle [NULL],
+      nombre_jours [NOT NULL, CHECK >= 1],
+      prix_par_jour_applique [NOT NULL],
+      taux_remise [NOT NULL, DEFAULT 0.00],
+      montant_brut [NOT NULL],
+      montant_remise [NOT NULL, DEFAULT 0.00],
+      montant_total [NOT NULL],
+      statut [NOT NULL, DEFAULT 'EN_COURS']
+  )
+
+7.2 Script SQL de Création des 3 Tables (MySQL 8+)
+--------------------------------------------------
+  CREATE TABLE vehicule (
+      id              BIGINT AUTO_INCREMENT PRIMARY KEY,
+      immatriculation VARCHAR(20)    NOT NULL UNIQUE,
+      marque          VARCHAR(50)    NOT NULL,
+      modele          VARCHAR(50)    NOT NULL,
+      annee           INT            NOT NULL,
+      categorie       VARCHAR(30)    NOT NULL,
+      carburant       VARCHAR(20)    NOT NULL,
+      prix_par_jour   DECIMAL(10, 2) NOT NULL CHECK (prix_par_jour > 0),
+      statut          VARCHAR(20)    NOT NULL DEFAULT 'DISPONIBLE'
+                      CHECK (statut IN ('DISPONIBLE', 'LOUE'))
+  );
+
+  CREATE TABLE client (
+      id               BIGINT AUTO_INCREMENT PRIMARY KEY,
+      cin              VARCHAR(20)  NOT NULL UNIQUE,
+      nom              VARCHAR(60)  NOT NULL,
+      prenom           VARCHAR(60)  NOT NULL,
+      telephone        VARCHAR(20)  NOT NULL,
+      email            VARCHAR(100),
+      numero_permis    VARCHAR(30)  NOT NULL UNIQUE,
+      date_inscription DATE         NOT NULL
+  );
+
+  CREATE TABLE location (
+      id                     BIGINT AUTO_INCREMENT PRIMARY KEY,
+      vehicule_id            BIGINT         NOT NULL,
+      client_id              BIGINT         NOT NULL,
+      date_debut             DATE           NOT NULL,
+      date_fin               DATE           NOT NULL,
+      date_cloture_reelle    DATE           NULL,
+      nombre_jours           INT            NOT NULL CHECK (nombre_jours >= 1),
+      prix_par_jour_applique DECIMAL(10, 2) NOT NULL,
+      taux_remise            DECIMAL(5, 2)  NOT NULL DEFAULT 0.00,
+      montant_brut           DECIMAL(10, 2) NOT NULL,
+      montant_remise         DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+      montant_total          DECIMAL(10, 2) NOT NULL,
+      statut                 VARCHAR(20)    NOT NULL DEFAULT 'EN_COURS'
+                             CHECK (statut IN ('EN_COURS', 'CLOTUREE')),
+      CONSTRAINT fk_location_vehicule FOREIGN KEY (vehicule_id)
+          REFERENCES vehicule(id) ON DELETE RESTRICT,
+      CONSTRAINT fk_location_client   FOREIGN KEY (client_id)
+          REFERENCES client(id)   ON DELETE RESTRICT,
+      CONSTRAINT chk_location_dates   CHECK (date_fin > date_debut)
+  );
+
+  -- Note : En utilisant SQLite (pour un mode desktop sans serveur MySQL),
+  -- remplacer simplement BIGINT AUTO_INCREMENT par INTEGER PRIMARY KEY
+  -- AUTOINCREMENT et activer PRAGMA foreign_keys = ON; à chaque connexion.
+
+
+================================================================================
+8. ARCHITECTURE TECHNIQUE ET CHOIX TECHNOLOGIQUES (JAVA + JAVAFX)
+================================================================================
+
+8.1 Architecture Logicielle en Couches
+--------------------------------------
+L'application suit une architecture en couches stricte inspirée de MVC, afin
+d'isoler totalement l'interface JavaFX de la logique métier et de la BDD :
+
+  +------------------------------------------------------------------------+
+  |  COUCHE PRÉSENTATION (JavaFX : FXML + CSS + Controllers)               |
+  |  - MainController, VehiculeController, ClientController,               |
+  |    LocationController                                                  |
+  |  - Capture des actions utilisateur, affichage des tables/alertes       |
+  +-----------------------------------+------------------------------------+
+                                      | Appels méthodes + catch BusinessException
+                                      v
+  +------------------------------------------------------------------------+
+  |  COUCHE MÉTIER (Services + BusinessException)                          |
+  |  - VehiculeService, ClientService, LocationService                     |
+  |  - Règles de gestion : dates, remise > 7j, blocage véhicule loué,      |
+  |    changement automatique de statut, orchestration des transactions    |
+  +-----------------------------------+------------------------------------+
+                                      | Appels CRUD typés
+                                      v
+  +------------------------------------------------------------------------+
+  |  COUCHE ACCÈS AUX DONNÉES (DAO + JDBC / PreparedStatement)             |
+  |  - VehiculeDAO, ClientDAO, LocationDAO (+ implémentations JDBC)        |
+  |  - Mapping ResultSet <-> Entités (Vehicule, Client, Location)          |
+  +-----------------------------------+------------------------------------+
+                                      | SQL / JDBC
+                                      v
+  +------------------------------------------------------------------------+
+  |  BASE DE DONNÉES RELATIONNELLE (MySQL 8 ou SQLite 3)                   |
+  |  - 3 tables : vehicule, client, location                               |
+  +------------------------------------------------------------------------+
+
+8.2 Stack Technologique Recommandée
+-----------------------------------
+  - Langage             : Java 17 LTS ou Java 21 LTS
+  - Interface Graphique : JavaFX 21 (FXML + Scene Builder + CSS personnalisé)
+  - Gestion de Projet   : Apache Maven (`pom.xml` avec `javafx-maven-plugin`)
+  - Accès Données       : JDBC pur (pattern DAO) — léger, transparent et idéal
+                          pour maîtriser les transactions SQL dans le cadre CSI
+  - Base de Données     : MySQL 8 (via `mysql-connector-j`) ou SQLite (via
+                          `sqlite-jdbc` pour exécution immédiate sans serveur)
+  - Tests Unitaires     : JUnit 5 (Jupiter) pour tester `LocationService`,
+                          `VehiculeService`, `ClientService` et `BusinessException`
+  - Outils              : IntelliJ IDEA / Eclipse, Scene Builder, MySQL Workbench
+                          ou DBeaver, PlantUML / StarUML, Git / GitHub
+
+8.3 Structure Recommandée du Projet Maven
+-----------------------------------------
+  location-voitures/
+  ├── pom.xml
+  ├── sql/
+  │   └── schema_and_seed.sql          (Création des 3 tables + données de démo)
+  └── src/
+      ├── main/
+      │   ├── java/com/agence/location/
+      │   │   ├── MainApp.java         (Point d'entrée JavaFX Application)
+      │   │   ├── model/
+      │   │   │   ├── Vehicule.java
+      │   │   │   ├── Client.java
+      │   │   │   ├── Location.java
+      │   │   │   ├── DevisLocation.java   (Objet de calcul temps réel)
+      │   │   │   ├── StatutVehicule.java  (DISPONIBLE, LOUE)
+      │   │   │   └── StatutLocation.java  (EN_COURS, CLOTUREE)
+      │   │   ├── exception/
+      │   │   │   └── BusinessException.java
+      │   │   ├── dao/
+      │   │   │   ├── VehiculeDAO.java
+      │   │   │   ├── ClientDAO.java
+      │   │   │   ├── LocationDAO.java
+      │   │   │   └── impl/
+      │   │   │       ├── VehiculeDAOImpl.java
+      │   │   │       ├── ClientDAOImpl.java
+      │   │   │       └── LocationDAOImpl.java
+      │   │   ├── service/
+      │   │   │   ├── VehiculeService.java
+      │   │   │   ├── ClientService.java
+      │   │   │   └── LocationService.java
+      │   │   ├── controller/
+      │   │   │   ├── MainController.java
+      │   │   │   ├── VehiculeController.java
+      │   │   │   ├── ClientController.java
+      │   │   │   └── LocationController.java
+      │   │   └── util/
+      │   │       ├── DatabaseConnection.java
+      │   │       └── AlertUtil.java
+      │   └── resources/com/agence/location/
+      │       ├── fxml/
+      │       │   ├── main.fxml
+      │       │   ├── vehicules.fxml
+      │       │   ├── clients.fxml
+      │       │   └── locations.fxml
+      │       └── css/
+      │           └── styles.css
+      └── test/
+          └── java/com/agence/location/service/
+              ├── LocationServiceTest.java
+              ├── VehiculeServiceTest.java
+              └── ClientServiceTest.java
+
+
+================================================================================
+9. SPÉCIFICATION DE LA COUCHE MÉTIER (SERVICES, DAO & TRANSACTIONS)
+================================================================================
+
+9.1 Algorithme Détaillé : `LocationService.calculerDevis(...)`
+--------------------------------------------------------------
+Cette méthode est appelée à la fois par l'écran JavaFX (pour l'aperçu en temps
+réel) et par `creerLocation(...)` (pour le calcul officiel avant sauvegarde) :
+
+  1. Vérifier que `vehicule != null`, `dateDebut != null`, `dateFin != null`
+     -> sinon lever `BusinessException`.
+  2. Vérifier `dateFin.isAfter(dateDebut)`
+     -> sinon lever `BusinessException("La date de fin doit être strictement
+        postérieure à la date de début.")`.
+  3. Calculer `long jours = ChronoUnit.DAYS.between(dateDebut, dateFin)`.
+  4. Calculer `BigDecimal brut = vehicule.getPrixParJour().multiply(BigDecimal.valueOf(jours))`.
+  5. Déterminer la remise :
+       - Si `jours > 7` : `tauxRemise = 0.10`, `remise = brut * 0.10` (arrondi HALF_UP à 2 décimales).
+       - Sinon          : `tauxRemise = 0.00`, `remise = 0.00`.
+  6. Calculer `total = brut.subtract(remise)`.
+  7. Retourner l'objet `DevisLocation(jours, prixParJour, tauxRemise, brut, remise, total)`.
+
+9.2 Algorithme Transactionnel : `LocationService.creerLocation(...)`
+--------------------------------------------------------------------
+  1. Charger le client (`clientDAO.findById(clientId)`). Si absent -> `BusinessException`.
+  2. Charger le véhicule (`vehiculeDAO.findById(vehiculeId)`). Si absent -> `BusinessException`.
+  3. Vérifier `dateDebut >= LocalDate.now()` et `dateFin > dateDebut` -> sinon `BusinessException`.
+  4. Vérifier `vehicule.getStatut() == StatutVehicule.DISPONIBLE`.
+     Si `vehicule.getStatut() == StatutVehicule.LOUE` ->
+     lever `BusinessException("Ce véhicule est déjà loué et ne peut pas être réservé.")`.
+  5. Calculer le devis via `calculerDevis(vehicule, dateDebut, dateFin)`.
+  6. Ouvrir une transaction JDBC (`conn.setAutoCommit(false)`) :
+       a) Insérer la `Location` (statut = `EN_COURS`, montants calculés) via `locationDAO.save(conn, location)`.
+       b) Mettre à jour le statut du véhicule à `LOUE` via `vehiculeDAO.updateStatut(conn, vehiculeId, StatutVehicule.LOUE)`.
+       c) Valider la transaction (`conn.commit()`).
+     En cas d'erreur SQL : `conn.rollback()` et relancer une exception technique.
+  7. Retourner la `Location` créée.
+
+9.3 Algorithme Transactionnel : `LocationService.cloturerLocation(locationId)`
+------------------------------------------------------------------------------
+  1. Charger la location (`locationDAO.findById(locationId)`). Si absente -> `BusinessException`.
+  2. Vérifier que `location.getStatut() == StatutLocation.EN_COURS`.
+     Sinon -> lever `BusinessException("Cette location est déjà clôturée.")`.
+  3. Ouvrir une transaction JDBC (`conn.setAutoCommit(false)`) :
+       a) Mettre à jour la location : `statut = CLOTUREE`, `dateClotureReelle = LocalDate.now()`.
+       b) Remettre le véhicule associé à `StatutVehicule.DISPONIBLE`.
+       c) Valider la transaction (`conn.commit()`).
+     En cas d'erreur SQL : `conn.rollback()`.
+  4. Retourner la `Location` clôturée.
+
+9.4 Gestion des Exceptions dans les Contrôleurs JavaFX
+------------------------------------------------------
+Chaque action sensible dans un contrôleur suit le motif uniforme :
+
+  try {
+      Location nouvelle = locationService.creerLocation(clientId, vehiculeId, debut, fin);
+      rafraichirDonnees();
+      AlertUtil.showSuccess("Location enregistrée ! Montant total : " + nouvelle.getMontantTotal() + " DH");
+  } catch (BusinessException ex) {
+      AlertUtil.showWarning("Règle métier non respectée", ex.getMessage());
+  } catch (Exception ex) {
+      AlertUtil.showError("Erreur technique", "Impossible d'enregistrer la location.");
+  }
+
+
+================================================================================
+10. INVENTAIRE DES ÉCRANS JAVAFX (POUR LE DOSSIER /maquette)
+================================================================================
+
+10.1 Gabarit Global de l'Application (`main.fxml` — `BorderPane`)
+-----------------------------------------------------------------
+  +--------------------+--------------------------------------------------------+
+  |  AGENCE AUTO LOC   |  [Total: 12]  [Disponibles: 8]  [Loués: 4]  [CA: ...]  |
+  +--------------------+--------------------------------------------------------+
+  |  > Véhicules       |                                                        |
+  |  > Clients         |               ZONE DE CONTENU DYNAMIQUE                |
+  |  > Locations       |        (Écran actif chargé au centre du BorderPane)    |
+  |                    |                                                        |
+  +--------------------+--------------------------------------------------------+
+
+10.2 Écran 1 : Catalogue des Véhicules (`vehicules.fxml`)
+---------------------------------------------------------
+  Objectif : Visualiser l'état du parc en temps réel, filtrer les véhicules
+             disponibles et gérer le CRUD du parc.
+
+  Composants clés :
+    - Barre d'outils supérieure :
+        * Champ de recherche (`TextField`) : immatriculation, marque ou modèle.
+        * Filtre catégorie (`ComboBox`) : Toutes, Citadine, Berline, SUV, Utilitaire.
+        * Case à cocher mise en évidence (`CheckBox`) :
+          `[x] Afficher uniquement les véhicules disponibles`
+        * Bouton `+ Nouveau véhicule`.
+    - Tableau principal (`TableView<Vehicule>`) :
+        * Colonnes : Immatriculation | Marque | Modèle | Année | Catégorie |
+          Carburant | Prix / Jour | Statut (cellule personnalisée avec badge
+          Vert « DISPONIBLE » ou Rouge « LOUE »).
+    - Panneau latéral ou fenêtre modale Formulaire Véhicule :
+        * Champs : Immatriculation, Marque, Modèle, Année, Catégorie,
+          Carburant, Prix/Jour.
+        * Actions : Enregistrer, Modifier, Supprimer, Réinitialiser.
+
+  Wireframe simplifié :
+  +-----------------------------------------------------------------------------+
+  | CATALOGUE DES VÉHICULES                                  [+ Ajouter]        |
+  | [Rechercher marque/matricule...] [Catégorie v] [x] Disponibles uniquement   |
+  +-----------------------------------------------------------------------------+
+  | Immatricul. | Marque  | Modèle | Catégorie | Prix/Jour | Statut             |
+  | 12345-A-26  | Dacia   | Logan  | Berline   | 300 DH    | [● DISPONIBLE]     |
+  | 67890-B-26  | Renault | Clio 5 | Citadine  | 350 DH    | [● LOUÉ]           |
+  | 11223-D-26  | Peugeot | 2008   | SUV       | 500 DH    | [● DISPONIBLE]     |
+  +-----------------------------------------------------------------------------+
+  | Actions sélection : [Modifier]  [Supprimer]  [Louer ce véhicule ->]         |
+  +-----------------------------------------------------------------------------+
+
+10.3 Écran 2 : Gestion des Clients (`clients.fxml`)
+---------------------------------------------------
+  Objectif : Gérer la base clients de l'agence et garantir l'unicité des pièces
+             officielles (CIN et N° de permis).
+
+  Composants clés :
+    - Barre de recherche instantanée (`TextField`) par nom, prénom, CIN ou
+      téléphone.
+    - Tableau (`TableView<Client>`) :
+        * Colonnes : CIN | Nom | Prénom | Téléphone | N° Permis | Email |
+          Date d'inscription.
+    - Formulaire CRUD intégré à droite (ou en bas) :
+        * Champs : CIN*, Nom*, Prénom*, Téléphone*, N° Permis*, Email.
+        * Boutons : Ajouter, Modifier, Supprimer, Nouveau / Effacer.
+    - Indicateur d'activité : nombre de locations liées au client sélectionné.
+
+10.4 Écran 3 : Création et Clôture de Location (`locations.fxml`)
+-----------------------------------------------------------------
+  Objectif : Permettre la création rapide d'un contrat avec calcul automatique
+             en direct, bloquer les erreurs métier et clôturer les locations
+             en cours pour libérer les véhicules.
+
+  Partie Haute — Formulaire de Création & Simulateur Temps Réel :
+    - Sélecteur Client (`ComboBox<Client>` affichant "Nom Prénom (CIN)").
+    - Sélecteur Véhicule (`ComboBox<Vehicule>` affichant "Marque Modèle -
+      Immat (Prix/j) [Statut]").
+    - `DatePicker` Date de début (`dateDebut`).
+    - `DatePicker` Date de fin (`dateFin`).
+    - Encadré « Récapitulatif & Calcul Automatique » (mis à jour dynamiquement) :
+        * Durée          : `10 jours`
+        * Tarif unitaire : `300,00 DH / jour`
+        * Montant brut   : `3 000,00 DH`
+        * Remise (> 7 j) : `- 300,00 DH (10% appliquée !)` (badge vert si > 7j)
+        * TOTAL À PAYER  : `2 700,00 DH` (en gras, grande taille)
+    - Bouton principal : `[Valider et Créer la Location]`.
+
+  Partie Basse — Suivi & Clôture des Locations :
+    - Filtres rapides (`ToggleGroup`) : `(•) En cours` | `( ) Clôturées` | `( ) Toutes`.
+    - Tableau (`TableView<Location>`) :
+        * Colonnes : N° | Client | Véhicule | Début | Fin | Jours | Remise |
+          Montant Total | Statut | Action.
+    - Bouton `[Clôturer la location sélectionnée]` (désactivé si aucune ligne
+      `EN_COURS` n'est sélectionnée).
+
+  Wireframe simplifié :
+  +-----------------------------------------------------------------------------+
+  | NOUVELLE LOCATION                       | RÉCAPITULATIF EN TEMPS RÉEL       |
+  | Client   : [Alami Youssef (AB12345) v]  | Durée         : 10 jours          |
+  | Véhicule : [Dacia Logan - 300 DH/j  v]  | Montant brut  : 3 000,00 DH       |
+  | Début    : [2026-05-01]                 | Remise (>7j)  : -300,00 DH (10%)  |
+  | Fin      : [2026-05-11]                 | --------------------------------- |
+  |            [Créer la location]          | TOTAL À PAYER : 2 700,00 DH       |
+  +-----------------------------------------------------------------------------+
+  | SUIVI DES LOCATIONS    Filtre: [En cours] [Clôturées] [Toutes]              |
+  +-----------------------------------------------------------------------------+
+  | #  | Client        | Véhicule     | Du -> Au       | Jours | Total   | État |
+  | 12 | Alami Youssef | Dacia Logan  | 01/05 -> 11/05 | 10 j  | 2700 DH | COURS|
+  | 11 | Idrissi Sara  | Clio 5       | 02/05 -> 05/05 |  3 j  | 1050 DH | COURS|
+  +-----------------------------------------------------------------------------+
+  |                                   [Clôturer la location sélectionnée]       |
+  +-----------------------------------------------------------------------------+
+
+
+================================================================================
+11. STRATÉGIE DE TESTS (JUNIT 5) ET PACKAGING DE L'APPLICATION
+================================================================================
+
+11.1 Plan de Tests Unitaires de la Logique Métier (`LocationServiceTest`)
+-------------------------------------------------------------------------
+La couche Service étant découplée de JavaFX, elle peut être testée de manière
+automatisée et rigoureuse avec JUnit 5 :
+
+  - TEST-01 : Calcul sans remise pour une durée de 3 jours -> `remise == 0`,
+              `montantTotal == 3 * prixParJour`.
+  - TEST-02 : Cas limite exact à 7 jours (`nombreJours == 7`) -> aucune remise
+              appliquée (la règle précise « dépasse 7 jours », donc `> 7`).
+  - TEST-03 : Cas limite à 8 jours (`nombreJours == 8`) -> remise automatique
+              de 10% appliquée (`montantTotal == 8 * prixParJour * 0.90`).
+  - TEST-04 : Dates invalides (`dateFin == dateDebut`) -> doit lever
+              `BusinessException`.
+  - TEST-05 : Dates inversées (`dateFin < dateDebut`) -> doit lever
+              `BusinessException`.
+  - TEST-06 : Création de location sur un véhicule `DISPONIBLE` -> location
+              créée `EN_COURS` et statut du véhicule basculé à `LOUE`.
+  - TEST-07 : Tentative de location sur un véhicule déjà `LOUE` -> blocage
+              immédiat avec levée de `BusinessException`.
+  - TEST-08 : Clôture d'une location `EN_COURS` -> location passe à `CLOTUREE`,
+              `dateClotureReelle` renseignée, véhicule revenu à `DISPONIBLE`.
+  - TEST-09 : Tentative de clôturer une location déjà `CLOTUREE` -> levée de
+              `BusinessException`.
+  - TEST-10 : Création d'une seconde location sur le même véhicule APRÈS sa
+              clôture -> doit réussir.
+
+11.2 Packaging et Exécution
+---------------------------
+  - Exécution en développement : `mvn clean javafx:run`
+  - Lancement des tests unitaires : `mvn test`
+  - Génération d'un livrable autonome : Maven Shade Plugin (Uber-JAR) ou
+    `jpackage` (JDK 17/21) pour produire un installateur natif Windows (.exe).
+  - Fourniture du script `schema_and_seed.sql` contenant des véhicules et
+    clients pré-remplis afin de faciliter la démonstration le jour de la
+    soutenance.
+
+
+================================================================================
+12. PLANIFICATION DU PROJET ET STRUCTURE DU RAPPORT FINAL
+================================================================================
+
+12.1 Découpage en Phases de Réalisation
+---------------------------------------
+  Phase 1 : Analyse et Cahier des Charges (présent document).
+  Phase 2 : Conception UML complète (Use Case, Classes, Séquence, États) -> /uml.
+  Phase 3 : Maquettage des 3 écrans JavaFX (Scene Builder / Figma) -> /maquette.
+  Phase 4 : Mise en place du projet Maven, de la BDD (3 tables) et des DAO JDBC.
+  Phase 5 : Implémentation des Services métier (`VehiculeService`,
+            `ClientService`, `LocationService`) et de `BusinessException`.
+  Phase 6 : Écriture et exécution des tests unitaires JUnit 5 (validation des
+            calculs, remises, dates, blocages et transitions de statut).
+  Phase 7 : Développement des 3 écrans JavaFX (FXML, Contrôleurs, CSS, filtres
+            et calcul en direct).
+  Phase 8 : Tests d'intégration de bout en bout et préparation du jeu de démo.
+  Phase 9 : Rédaction du rapport final et préparation de la soutenance.
+
+12.2 Structure Recommandée du Rapport Final (CSI)
+-------------------------------------------------
+  - Page de garde, Remerciements, Résumé, Table des matières, Liste des figures
+  - Introduction Générale
+  - Chapitre 1 : Cahier des Charges et Étude Préalable
+      (Contexte de l'agence locale, Problématique, Besoin réel, Objectifs,
+      Étude de l'existant, Besoins fonctionnels et non fonctionnels, Règles de
+      gestion)
+  - Chapitre 2 : Analyse et Conception (UML & Données)
+      (Diagramme de Cas d'Utilisation, Descriptions textuelles, Diagramme de
+      Classes, Diagrammes de Séquence, Diagrammes d'États-Transitions, MLD des
+      3 tables)
+  - Chapitre 3 : Architecture Technique et Logique Métier
+      (Architecture en couches JavaFX/Service/DAO, Justification des choix
+      technologiques, Détail du calcul tarifaire, `BusinessException` et
+      transactions JDBC)
+  - Chapitre 4 : Réalisation, Interfaces JavaFX et Tests
+      (Captures d'écran commentées des 3 écrans : Catalogue Véhicules avec
+      filtre disponibles, Gestion Clients, Création/Clôture de Location +
+      démonstration des alertes `BusinessException` + résultats JUnit)
+  - Conclusion Générale et Perspectives d'Évolution
+      (Ex : génération de contrat/facture PDF, gestion de la maintenance et des
+      vidanges, calcul des pénalités de retard, authentification multi-agents)
+  - Bibliographie / Webographie
+
+================================================================================
+FIN DU DOCUMENT D'ANALYSE
+================================================================================

@@ -1,0 +1,58 @@
+@startsalt
+{+
+  {
+    {+
+      <b>GESTION LOCATIONS</b>
+      ..
+      {
+        ^Statut : En cours ^ | [Add Location]
+      }
+      {-
+        <b>ID</b> | <b>Client</b> | <b>Vehicule</b> | <b>Actions</b>
+        01 | Y. Alami   | Clio 5 | [View]
+        02 | S. Idrissi | Golf 8 | [View]
+        03 | S. Tazi    | Logan  | [View]
+      }
+      ..
+      {
+        [<] | [1] | [2] | [3] | [>]
+      }
+    } | {+
+      <b>CREER LOCATION</b>
+      ..
+      Client
+      ^Alami Youssef (AB1234)   ^
+      Vehicule (Disponible)
+      ^Dacia Logan - 300 DH/j   ^
+      {
+        Date Debut    | Date Fin
+        "2026-05-01 " | "2026-05-11 "
+      }
+      {+
+        <b>Calcul Automatique</b>
+        Duree : 10 j x 300 = 3000 DH
+        Remise (> 7 jours) : 10%
+        <b>Total Net : 2700.00 DH</b>
+      }
+      {
+        [   Save   ] | [  Cancel  ]
+      }
+    } | {+
+      <b>DETAILS LOCATION</b>
+      ..
+      {
+        ID        | 002
+        Client    | "Idrissi Sara    "
+        Vehicule  | "VW Golf 8       "
+        Duree     | "10 jours (-10%) "
+        Total Net | "5400.00 DH      "
+        Statut    | "EN_COURS        "
+      }
+      ..
+      {
+        [ Cloturer ] | [  Retour  ]
+      }
+    }
+  }
+}
+@endsalt

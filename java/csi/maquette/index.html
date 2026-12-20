@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoLoc Pro — Catalogue des Véhicules (Maquette JavaFX)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="fx-window">
+    <!-- Barre de titre Fenêtre Desktop JavaFX -->
+    <div class="fx-titlebar">
+      <div class="fx-titlebar-left">
+        <span class="fx-app-icon">A</span>
+        <span>AutoLoc Pro — Gestion de Location de Voitures (Agence Locale)</span>
+        <span class="fx-titlebar-meta">| vehicules.fxml</span>
+      </div>
+      <div class="fx-win-controls">
+        <span>—</span><span>□</span><span class="close">✕</span>
+      </div>
+    </div>
+
+    <!-- BorderPane Principal -->
+    <div class="fx-shell">
+      <!-- Sidebar Gauche -->
+      <aside class="fx-sidebar">
+        <div class="brand-box">
+          <div class="brand-name">Auto<span>Loc</span> Pro</div>
+          <div class="brand-sub">Agence Locale • JavaFX 21</div>
+        </div>
+
+        <div class="nav-section-label">Navigation (SceneManager)</div>
+        <nav class="sidebar-nav">
+          <a href="accueil.html" class="sidebar-link">
+            <span class="sidebar-link-main">🏠 Accueil / Dashboard</span>
+          </a>
+          <a href="index.html" class="sidebar-link active">
+            <span class="sidebar-link-main">🚗 Catalogue Véhicules</span>
+            <span class="sidebar-pill" id="sideVehCount">0/0</span>
+          </a>
+          <a href="clients.html" class="sidebar-link">
+            <span class="sidebar-link-main">👤 Gestion Clients</span>
+            <span class="sidebar-pill" id="sideCliCount">0</span>
+          </a>
+          <a href="locations.html" class="sidebar-link">
+            <span class="sidebar-link-main">📋 Locations &amp; Clôture</span>
+            <span class="sidebar-pill" id="sideLocCount">0</span>
+          </a>
+          <a href="exceptions.html" class="sidebar-link">
+            <span class="sidebar-link-main">⚠️ Scénarios Erreurs</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <strong>Règles Métier Actives</strong>
+          Statut véhicule mis à jour automatiquement par <code>LocationService</code>.<br />
+          <span class="tag-rule">DISPONIBLE ↔ LOUE</span>
+        </div>
+      </aside>
+
+      <!-- Zone Centrale -->
+      <main class="fx-main">
+        <!-- Bandeau KPIs Temps Réel -->
+        <section class="kpi-strip">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Parc</span>
+            <span class="kpi-value" id="kpiTotalVeh">0</span>
+          </div>
+          <div class="kpi-card green">
+            <span class="kpi-label">Disponibles</span>
+            <span class="kpi-value" id="kpiDispo">0</span>
+          </div>
+          <div class="kpi-card red">
+            <span class="kpi-label">Actuellement Loués</span>
+            <span class="kpi-value" id="kpiLoues">0</span>
+          </div>
+          <div class="kpi-card amber">
+            <span class="kpi-label">Locations En Cours</span>
+            <span class="kpi-value" id="kpiEnCours">0</span>
+          </div>
+          <div class="kpi-card blue">
+            <span class="kpi-label">Chiffre d'Affaires</span>
+            <span class="kpi-value" id="kpiCA">0 DH</span>
+          </div>
+        </section>
+
+        <!-- Contenu de l'Écran 1 -->
+        <div class="fx-content">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Catalogue des Véhicules</h1>
+              <p class="page-subtitle">Suivi en temps réel de la disponibilité du parc automobile (Table <code>vehicule</code>)</p>
+            </div>
+            <button class="btn btn-primary" id="btnNewVehicle">+ Nouveau véhicule</button>
+          </div>
+
+          <div class="split-grid">
+            <!-- Tableau des Véhicules + Filtres -->
+            <div class="card">
+              <div class="card-header">
+                <div class="toolbar" style="width:100%">
+                  <input type="text" id="searchVehicule" class="input search-input" placeholder="Rechercher immatriculation, marque, modèle..." />
+                  <select id="filterCategorie" class="select">
+                    <option value="">Toutes catégories</option>
+                    <option value="Citadine">Citadine</option>
+                    <option value="Berline">Berline</option>
+                    <option value="SUV">SUV</option>
+                    <option value="Utilitaire">Utilitaire</option>
+                  </select>
+                  <label class="filter-checkbox">
+                    <input type="checkbox" id="onlyAvailableCheck" />
+                    <span>Disponibles uniquement</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="fx-table">
+                  <thead>
+                    <tr>
+                      <th>Immatriculation</th>
+                      <th>Véhicule</th>
+                      <th>Catégorie</th>
+                      <th>Prix / Jour</th>
+                      <th>Statut</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="vehiculesTableBody"></tbody>
+                </table>
+              </div>
+              <div class="card-header" style="border-top:1px solid var(--border); border-bottom:none; font-size:12px; color:var(--text-muted)">
+                <span id="vehiculesCountInfo">0 véhicule(s) affiché(s)</span>
+                <span>Astuce : cliquez « Supprimer » sur un véhicule <strong>LOUÉ</strong> pour tester <code>BusinessException</code>.</span>
+              </div>
+            </div>
+
+            <!-- Panneau CRUD Véhicule -->
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title" id="formVehTitle">Ajouter un Véhicule</span>
+                <span class="badge badge-disponible" id="formVehStatusBadge">Statut initial : DISPONIBLE</span>
+              </div>
+              <div class="card-body">
+                <form id="vehiculeForm">
+                  <input type="hidden" id="vehId" />
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label for="vehImmat">Immatriculation *</label>
+                      <input type="text" id="vehImmat" class="input mono" placeholder="ex: 24680-A-26" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="vehAnnee">Année *</label>
+                      <input type="number" id="vehAnnee" class="input" value="2025" min="1995" max="2030" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="vehMarque">Marque *</label>
+                      <input type="text" id="vehMarque" class="input" placeholder="ex: Renault" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="vehModele">Modèle *</label>
+                      <input type="text" id="vehModele" class="input" placeholder="ex: Mégane" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="vehCategorie">Catégorie</label>
+                      <select id="vehCategorie" class="select">
+                        <option value="Citadine">Citadine</option>
+                        <option value="Berline">Berline</option>
+                        <option value="SUV">SUV</option>
+                        <option value="Utilitaire">Utilitaire</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label for="vehCarburant">Carburant</label>
+                      <select id="vehCarburant" class="select">
+                        <option value="Diesel">Diesel</option>
+                        <option value="Essence">Essence</option>
+                        <option value="Hybride">Hybride</option>
+                        <option value="Électrique">Électrique</option>
+                      </select>
+                    </div>
+                    <div class="form-group full">
+                      <label for="vehPrix">Prix journalier (DH / jour) *</label>
+                      <input type="number" id="vehPrix" class="input" placeholder="ex: 380" step="10" required />
+                    </div>
+                  </div>
+
+                  <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="btnSaveVeh">Enregistrer</button>
+                    <button type="button" class="btn btn-outline" id="btnResetVeh">Réinitialiser</button>
+                  </div>
+                </form>
+
+                <hr style="border:none; border-top:1px solid var(--border); margin:16px 0 12px" />
+                <div style="font-size:12px; color:var(--text-muted); line-height:1.5">
+                  <strong style="color:var(--text-main)">Contrôles <code>VehiculeService</code> :</strong><br />
+                  • Immatriculation unique (<code>ERR-08</code>)<br />
+                  • Prix journalier &gt; 0 DH (<code>ERR-09</code>)<br />
+                  • Suppression bloquée si véhicule loué ou historisé (<code>ERR-11</code>)
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barre de statut JavaFX -->
+        <div class="fx-statusbar">
+          <span><span class="status-dot"></span>Connecté à la base SQL (3 tables : vehicule, client, location)</span>
+          <span>VehiculeController → VehiculeService → VehiculeDAO</span>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="app-state.js"></script>
+  <script>
+    initMockupChrome('vehicules');
+
+    const tbody = document.getElementById('vehiculesTableBody');
+    const searchInput = document.getElementById('searchVehicule');
+    const catSelect = document.getElementById('filterCategorie');
+    const onlyDispoCheck = document.getElementById('onlyAvailableCheck');
+    const countInfo = document.getElementById('vehiculesCountInfo');
+
+    let selectedId = null;
+
+    function renderVehicules() {
+      const q = searchInput.value.trim().toLowerCase();
+      const cat = catSelect.value;
+      const onlyDispo = onlyDispoCheck.checked;
+
+      const all = AppService.listerVehicules();
+      const filtered = all.filter(v => {
+        if (onlyDispo && v.statut !== 'DISPONIBLE') return false;
+        if (cat && v.categorie !== cat) return false;
+        if (q) {
+          const hay = `${v.immatriculation} ${v.marque} ${v.modele} ${v.carburant}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      countInfo.textContent = `${filtered.length} véhicule(s) affiché(s) sur ${all.length}`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Aucun véhicule ne correspond aux filtres sélectionnés.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(v => `
+        <tr class="${selectedId === v.id ? 'selected' : ''}" data-id="${v.id}">
+          <td class="mono">${v.immatriculation}</td>
+          <td>
+            <strong>${v.marque} ${v.modele}</strong>
+            <div style="font-size:11.5px; color:var(--text-muted)">${v.annee} • ${v.carburant}</div>
+          </td>
+          <td>${v.categorie}</td>
+          <td class="price-cell">${formatMoney(v.prixParJour)}</td>
+          <td>
+            <span class="badge ${v.statut === 'DISPONIBLE' ? 'badge-disponible' : 'badge-loue'}">
+              ${v.statut === 'DISPONIBLE' ? 'DISPONIBLE' : 'LOUÉ'}
+            </span>
+          </td>
+          <td>
+            <div class="actions-cell">
+              ${v.statut === 'DISPONIBLE'
+                ? `<a href="locations.html?vehiculeId=${v.id}" class="btn btn-success btn-sm">Louer →</a>`
+                : `<button class="btn btn-outline btn-sm" disabled title="Déjà loué">Indispo</button>`
+              }
+              <a href="vehicule-detail.html?id=${v.id}" class="btn btn-outline btn-sm">Fiche</a>
+              <button class="btn btn-outline btn-sm" onclick="editVehicule(${v.id})">Modifier</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteVehicule(${v.id})">Supprimer</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      refreshKpiStrip();
+    }
+
+    function resetForm() {
+      selectedId = null;
+      document.getElementById('vehId').value = '';
+      document.getElementById('vehiculeForm').reset();
+      document.getElementById('vehAnnee').value = 2025;
+      document.getElementById('formVehTitle').textContent = 'Ajouter un Véhicule';
+      const badge = document.getElementById('formVehStatusBadge');
+      badge.className = 'badge badge-disponible';
+      badge.textContent = 'Statut initial : DISPONIBLE';
+      document.getElementById('btnSaveVeh').textContent = 'Enregistrer';
+      renderVehicules();
+    }
+
+    window.editVehicule = function(id) {
+      const v = AppService.listerVehicules().find(x => x.id === id);
+      if (!v) return;
+      selectedId = id;
+      document.getElementById('vehId').value = v.id;
+      document.getElementById('vehImmat').value = v.immatriculation;
+      document.getElementById('vehMarque').value = v.marque;
+      document.getElementById('vehModele').value = v.modele;
+      document.getElementById('vehAnnee').value = v.annee;
+      document.getElementById('vehCategorie').value = v.categorie;
+      document.getElementById('vehCarburant').value = v.carburant;
+      document.getElementById('vehPrix').value = v.prixParJour;
+      document.getElementById('formVehTitle').textContent = `Modifier : ${v.marque} ${v.modele}`;
+      const badge = document.getElementById('formVehStatusBadge');
+      badge.className = v.statut === 'DISPONIBLE' ? 'badge badge-disponible' : 'badge badge-loue';
+      badge.textContent = `Statut actuel : ${v.statut === 'DISPONIBLE' ? 'DISPONIBLE' : 'LOUÉ'}`;
+      document.getElementById('btnSaveVeh').textContent = 'Mettre à jour';
+      renderVehicules();
+    };
+
+    window.deleteVehicule = function(id) {
+      try {
+        AppService.supprimerVehicule(id);
+        if (selectedId === id) resetForm();
+        else renderVehicules();
+        showFxAlert({
+          type: 'success',
+          header: 'Véhicule supprimé',
+          message: 'Le véhicule a été retiré du catalogue avec succès.'
+        });
+      } catch (err) {
+        showFxAlert({
+          type: 'warning',
+          header: 'Suppression refusée par VehiculeService',
+          message: err.message,
+          code: err.codeErreur || 'ERR-11'
+        });
+      }
+    };
+
+    document.getElementById('vehiculeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const idVal = document.getElementById('vehId').value;
+      try {
+        AppService.ajouterOuModifierVehicule({
+          id: idVal ? Number(idVal) : null,
+          immatriculation: document.getElementById('vehImmat').value,
+          marque: document.getElementById('vehMarque').value,
+          modele: document.getElementById('vehModele').value,
+          annee: document.getElementById('vehAnnee').value,
+          categorie: document.getElementById('vehCategorie').value,
+          carburant: document.getElementById('vehCarburant').value,
+          prixParJour: document.getElementById('vehPrix').value
+        });
+        resetForm();
+        showFxAlert({
+          type: 'success',
+          header: idVal ? 'Véhicule mis à jour' : 'Véhicule ajouté au parc',
+          message: idVal
+            ? 'Les informations du véhicule ont été enregistrées.'
+            : 'Le nouveau véhicule est immédiatement disponible à la location (statut DISPONIBLE).'
+        });
+      } catch (err) {
+        showFxAlert({
+          type: 'warning',
+          header: 'Validation VehiculeService échouée',
+          message: err.message,
+          code: err.codeErreur || 'ERR-00'
+        });
+      }
+    });
+
+    document.getElementById('btnResetVeh').addEventListener('click', resetForm);
+    document.getElementById('btnNewVehicle').addEventListener('click', () => {
+      resetForm();
+      document.getElementById('vehImmat').focus();
+    });
+
+    searchInput.addEventListener('input', renderVehicules);
+    catSelect.addEventListener('change', renderVehicules);
+    onlyDispoCheck.addEventListener('change', renderVehicules);
+
+    renderVehicules();
+  </script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="440" viewBox="0 0 1140 440">
+  <defs>
+    <style>
+      .outer-frame { fill: #ffffff; stroke: #2c4770; stroke-width: 2; }
+      .panel { fill: #fafafa; stroke: #8c96a4; stroke-width: 1.4; rx: 8; ry: 8; }
+      .dialog { fill: #ffffff; stroke: #6b7280; stroke-width: 1.3; rx: 8; ry: 8; }
+      .dialog-bar { fill: #f3f4f6; stroke: #d1d5db; stroke-width: 1; }
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 16px; font-weight: 700; fill: #2d3138; text-anchor: middle; letter-spacing: 0.3px; }
+      .bar-txt { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 600; fill: #374151; }
+      .heading { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #1f2937; }
+      .body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12.5px; fill: #4b5563; }
+      .code { font-family: Consolas, monospace; font-size: 11px; font-weight: 700; fill: #374151; }
+      .btn { fill: #f9fafb; stroke: #9ca3af; stroke-width: 1.2; rx: 6; ry: 6; }
+      .btn-text { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; font-weight: 500; fill: #1f2937; text-anchor: middle; }
+      .icon-circle { fill: #f3f4f6; stroke: #4b5563; stroke-width: 1.8; }
+      .icon-txt { font-family: 'Segoe UI', Arial, sans-serif; font-size: 20px; font-weight: 700; fill: #1f2937; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect x="6" y="6" width="1128" height="428" class="outer-frame"/>
+
+  <!-- ==================== ALERTE 1 : DATES INVALIDES [ERR-04] ==================== -->
+  <rect x="24" y="24" width="346" height="392" class="panel"/>
+  <text x="197" y="64" class="title">SCÉNARIO 1 : DATES INVALIDES</text>
+
+  <rect x="44" y="96" width="306" height="278" class="dialog"/>
+  <rect x="44" y="96" width="306" height="34" class="dialog-bar" rx="8"/>
+  <text x="58" y="118" class="bar-txt">Alerte — BusinessException</text>
+  <text x="334" y="118" class="bar-txt" text-anchor="end">✕</text>
+
+  <circle cx="84" cy="176" r="20" class="icon-circle"/>
+  <text x="84" y="183" class="icon-txt">!</text>
+
+  <text x="118" y="164" class="code">[ERR-04] LocationService</text>
+  <text x="118" y="186" class="heading">Dates incohérentes</text>
+
+  <text x="64" y="228" class="body">La date de fin doit être strictement</text>
+  <text x="64" y="248" class="body">postérieure à la date de début</text>
+  <text x="64" y="268" class="body">(dateFin &gt; dateDebut).</text>
+  <text x="64" y="296" class="body">Aucun enregistrement effectué.</text>
+
+  <rect x="228" y="324" width="102" height="34" class="btn"/>
+  <text x="279" y="346" class="btn-text">OK</text>
+
+  <!-- ==================== ALERTE 2 : VÉHICULE DÉJÀ LOUÉ [ERR-06] ==================== -->
+  <rect x="397" y="24" width="346" height="392" class="panel"/>
+  <text x="570" y="64" class="title">SCÉNARIO 2 : VÉHICULE LOUÉ</text>
+
+  <rect x="417" y="96" width="306" height="278" class="dialog"/>
+  <rect x="417" y="96" width="306" height="34" class="dialog-bar" rx="8"/>
+  <text x="431" y="118" class="bar-txt">Alerte — BusinessException</text>
+  <text x="707" y="118" class="bar-txt" text-anchor="end">✕</text>
+
+  <circle cx="457" cy="176" r="20" class="icon-circle"/>
+  <text x="457" y="183" class="icon-txt">!</text>
+
+  <text x="491" y="164" class="code">[ERR-06] LocationService</text>
+  <text x="491" y="186" class="heading">Véhicule déjà loué</text>
+
+  <text x="437" y="228" class="body">Opération refusée : Renault Clio 5</text>
+  <text x="437" y="248" class="body">(67890-B-26) est déjà au statut</text>
+  <text x="437" y="268" class="body">« LOUE ».</text>
+  <text x="437" y="296" class="body">Veuillez choisir un véhicule libre.</text>
+
+  <rect x="601" y="324" width="102" height="34" class="btn"/>
+  <text x="652" y="346" class="btn-text">OK</text>
+
+  <!-- ==================== ALERTE 3 : CONFIRMATION CLÔTURE ==================== -->
+  <rect x="770" y="24" width="346" height="392" class="panel"/>
+  <text x="943" y="64" class="title">SCÉNARIO 3 : CLÔTURE</text>
+
+  <rect x="790" y="96" width="306" height="278" class="dialog"/>
+  <rect x="790" y="96" width="306" height="34" class="dialog-bar" rx="8"/>
+  <text x="804" y="118" class="bar-txt">Confirmation — AlertUtil</text>
+  <text x="1080" y="118" class="bar-txt" text-anchor="end">✕</text>
+
+  <circle cx="830" cy="176" r="20" class="icon-circle"/>
+  <text x="830" y="183" class="icon-txt">?</text>
+
+  <text x="864" y="164" class="code">Location #002 (EN_COURS)</text>
+  <text x="864" y="186" class="heading">Confirmer la clôture ?</text>
+
+  <text x="810" y="228" class="body">Clôturer le contrat de Idrissi Sara ?</text>
+  <text x="810" y="254" class="body">Le véhicule VW Golf 8 reviendra</text>
+  <text x="810" y="274" class="body">automatiquement au statut</text>
+  <text x="810" y="294" class="body">« DISPONIBLE ».</text>
+
+  <rect x="858" y="324" width="102" height="34" class="btn"/>
+  <text x="909" y="346" class="btn-text">Confirmer</text>
+
+  <rect x="974" y="324" width="102" height="34" class="btn"/>
+  <text x="1025" y="346" class="btn-text">Annuler</text>
+</svg>

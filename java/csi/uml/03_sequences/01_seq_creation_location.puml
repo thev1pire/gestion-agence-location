@@ -1,0 +1,98 @@
+@startuml 01_seq_creation_location
+title Diagramme de Séquence - Création d'une Location (Calcul Remise > 7j, Blocage & Transaction)
+autonumber
+
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #334155
+  ActorBorderColor #1E3A8A
+  LifeLineBorderColor #64748B
+  ParticipantBackgroundColor #EFF6FF
+  ParticipantBorderColor #1E3A8A
+  BoxBackgroundColor #F8FAFC
+}
+
+actor "Agent d'Agence" as Agent
+boundary "LocationController\n(JavaFX)" as UI
+control "LocationService\n(Métier)" as Service
+entity "VehiculeDAO\n(JDBC)" as VDAO
+entity "ClientDAO\n(JDBC)" as CDAO
+entity "LocationDAO\n(JDBC)" as LDAO
+database "Base SQL\n(3 Tables)" as DB
+
+== Phase 1 : Aperçu du Devis en Temps Réel ==
+Agent -> UI : Sélectionne Client, Véhicule,\ndateDebut et dateFin
+activate UI
+UI -> Service : calculerDevis(vehicule, dateDebut, dateFin)
+activate Service
+alt dateFin <= dateDebut
+  Service --> UI : <<throws>> BusinessException\n("La date de fin doit être > date de début")
+  UI --> Agent : Affiche avertissement sur le formulaire
+else dateFin > dateDebut
+  Service -> Service : nombreJours = DAYS.between(dateDebut, dateFin)\nmontantBrut = nombreJours × prixParJour
+  opt nombreJours > 7
+    Service -> Service : tauxRemise = 10%\nmontantRemise = montantBrut × 0.10
+  end
+  Service -> Service : montantTotal = montantBrut - montantRemise
+  Service --> UI : DevisLocation (jours, remise, total)
+  UI --> Agent : Affiche récapitulatif & badge remise en direct
+end
+deactivate Service
+
+== Phase 2 : Validation et Enregistrement Transactionnel ==
+Agent -> UI : Clique "Enregistrer la location"
+UI -> Service : creerLocation(clientId, vehiculeId, dateDebut, dateFin)
+activate Service
+
+Service -> CDAO : findById(clientId)
+activate CDAO
+CDAO -> DB : SELECT * FROM client WHERE id = ?
+DB --> CDAO : Client
+CDAO --> Service : Optional<Client>
+deactivate CDAO
+
+Service -> VDAO : findById(vehiculeId)
+activate VDAO
+VDAO -> DB : SELECT * FROM vehicule WHERE id = ?
+DB --> VDAO : Vehicule (avec statut temps réel)
+VDAO --> Service : Optional<Vehicule>
+deactivate VDAO
+
+alt Client ou Véhicule introuvable
+  Service --> UI : <<throws>> BusinessException("Introuvable")
+  UI --> Agent : AlertUtil.showWarning(...)
+else Dates incohérentes (dateFin <= dateDebut ou dateDebut < today)
+  Service --> UI : <<throws>> BusinessException("Dates invalides")
+  UI --> Agent : AlertUtil.showWarning(...)
+else vehicule.statut == LOUE (Blocage métier)
+  Service --> UI : <<throws>> BusinessException\n("Ce véhicule est déjà en cours de location")
+  UI --> Agent : AlertUtil.showWarning("Véhicule indisponible")
+else Règles métier valides (vehicule.statut == DISPONIBLE)
+  Service -> Service : calculerDevis(vehicule, dateDebut, dateFin)\nPrépare Location (statut = EN_COURS)
+
+  group Transaction SQL Atomique [setAutoCommit(false)]
+    Service -> LDAO : save(conn, location)
+    activate LDAO
+    LDAO -> DB : INSERT INTO location (...) VALUES (...)
+    DB --> LDAO : id généré
+    LDAO --> Service : Location sauvegardée
+    deactivate LDAO
+
+    Service -> VDAO : updateStatut(conn, vehiculeId, LOUE)
+    activate VDAO
+    VDAO -> DB : UPDATE vehicule SET statut = 'LOUE' WHERE id = ?
+    DB --> VDAO : 1 ligne mise à jour
+    VDAO --> Service : OK
+    deactivate VDAO
+
+    Service -> DB : COMMIT
+  end
+
+  Service --> UI : Location (EN_COURS, montantTotal)
+  deactivate Service
+  UI -> UI : Rafraîchit TableView Locations,\nComboBox véhicules et KPIs temps réel
+  UI --> Agent : AlertUtil.showSuccess("Location créée - Total : ...")
+end
+deactivate UI
+
+@enduml

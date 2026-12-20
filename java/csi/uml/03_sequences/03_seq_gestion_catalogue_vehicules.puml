@@ -1,0 +1,91 @@
+@startuml 03_seq_gestion_catalogue_vehicules
+title Diagramme de Séquence - Catalogue des Véhicules (Filtre Disponibles, Ajout & Suppression)
+autonumber
+
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #334155
+  ActorBorderColor #1E3A8A
+  LifeLineBorderColor #64748B
+  ParticipantBackgroundColor #EFF6FF
+  ParticipantBorderColor #1E3A8A
+}
+
+actor "Agent d'Agence" as Agent
+boundary "VehiculeController\n(JavaFX)" as UI
+control "VehiculeService\n(Métier)" as Service
+entity "VehiculeDAO\n(JDBC)" as VDAO
+database "Base SQL" as DB
+
+== 1. Chargement & Filtrage Temps Réel ==
+Agent -> UI : Ouvre l'écran "Catalogue des Véhicules"
+activate UI
+UI -> Service : listerTous()
+activate Service
+Service -> VDAO : findAll()
+activate VDAO
+VDAO -> DB : SELECT * FROM vehicule ORDER BY marque, modele
+DB --> VDAO : Liste des véhicules
+VDAO --> Service : List<Vehicule>
+deactivate VDAO
+Service --> UI : List<Vehicule>
+deactivate Service
+UI --> Agent : Affiche TableView avec badges\n[Vert: DISPONIBLE / Rouge: LOUE]
+
+Agent -> UI : Coche "Afficher uniquement les disponibles"
+UI -> UI : FilteredList.setPredicate(\nv -> v.getStatut() == DISPONIBLE)
+UI --> Agent : Tableau filtré instantanément
+
+== 2. Ajout d'un Véhicule ==
+Agent -> UI : Saisit formulaire véhicule et clique "Ajouter"
+UI -> Service : ajouterVehicule(vehicule)
+activate Service
+Service -> VDAO : existsByImmatriculation(immat)
+activate VDAO
+VDAO -> DB : SELECT COUNT(*) FROM vehicule WHERE immatriculation = ?
+DB --> VDAO : count
+VDAO --> Service : boolean
+deactivate VDAO
+
+alt prixParJour <= 0 ou champs vides
+  Service --> UI : <<throws>> BusinessException("Prix ou champs invalides")
+  UI --> Agent : AlertUtil.showWarning(...)
+else immatriculation déjà existante
+  Service --> UI : <<throws>> BusinessException("Immatriculation déjà utilisée")
+  UI --> Agent : AlertUtil.showWarning(...)
+else Valide
+  Service -> Service : vehicule.setStatut(DISPONIBLE)
+  Service -> VDAO : save(vehicule)
+  activate VDAO
+  VDAO -> DB : INSERT INTO vehicule (...) VALUES (...)
+  DB --> VDAO : id généré
+  VDAO --> Service : Vehicule
+  deactivate VDAO
+  Service --> UI : Vehicule créé
+  UI --> Agent : Rafraîchit TableView + notification succès
+end
+deactivate Service
+
+== 3. Suppression d'un Véhicule (Protection Métier) ==
+Agent -> UI : Sélectionne un véhicule et clique "Supprimer"
+UI -> Service : supprimerVehicule(vehiculeId)
+activate Service
+Service -> VDAO : findById(vehiculeId)
+VDAO -> DB : SELECT * FROM vehicule WHERE id = ?
+DB --> VDAO : Vehicule
+VDAO --> Service : Optional<Vehicule>
+
+alt vehicule.statut == LOUE ou lié à des locations
+  Service --> UI : <<throws>> BusinessException\n("Impossible de supprimer un véhicule loué ou historisé")
+  UI --> Agent : AlertUtil.showWarning(...)
+else Suppression autorisée
+  Service -> VDAO : deleteById(vehiculeId)
+  VDAO -> DB : DELETE FROM vehicule WHERE id = ?
+  DB --> VDAO : OK
+  Service --> UI : void
+  UI --> Agent : Retire la ligne du tableau + succès
+end
+deactivate Service
+deactivate UI
+
+@enduml

@@ -1,0 +1,68 @@
+@startuml 02_seq_cloture_location
+title Diagramme de Séquence - Clôture d'une Location & Retour Automatique du Véhicule à « Disponible »
+autonumber
+
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #334155
+  ActorBorderColor #1E3A8A
+  LifeLineBorderColor #64748B
+  ParticipantBackgroundColor #EFF6FF
+  ParticipantBorderColor #1E3A8A
+}
+
+actor "Agent d'Agence" as Agent
+boundary "LocationController\n(JavaFX)" as UI
+control "LocationService\n(Métier)" as Service
+entity "LocationDAO\n(JDBC)" as LDAO
+entity "VehiculeDAO\n(JDBC)" as VDAO
+database "Base SQL\n(3 Tables)" as DB
+
+Agent -> UI : Sélectionne une location « EN_COURS »\net clique "Clôturer la location"
+activate UI
+UI --> Agent : Boîte de confirmation ("Confirmer la restitution ?")
+Agent -> UI : Confirme la clôture
+
+UI -> Service : cloturerLocation(locationId)
+activate Service
+
+Service -> LDAO : findById(locationId)
+activate LDAO
+LDAO -> DB : SELECT * FROM location WHERE id = ?
+DB --> LDAO : ResultSet (Location)
+LDAO --> Service : Optional<Location>
+deactivate LDAO
+
+alt Location inexistante
+  Service --> UI : <<throws>> BusinessException("Location introuvable")
+  UI --> Agent : AlertUtil.showWarning(...)
+else location.statut == CLOTUREE
+  Service --> UI : <<throws>> BusinessException("Cette location est déjà clôturée")
+  UI --> Agent : AlertUtil.showWarning(...)
+else location.statut == EN_COURS
+  group Transaction SQL Atomique [setAutoCommit(false)]
+    Service -> LDAO : cloturer(conn, locationId, LocalDate.now())
+    activate LDAO
+    LDAO -> DB : UPDATE location\nSET statut = 'CLOTUREE', date_cloture_reelle = ?\nWHERE id = ?
+    DB --> LDAO : 1 ligne mise à jour
+    LDAO --> Service : OK
+    deactivate LDAO
+
+    Service -> VDAO : updateStatut(conn, vehiculeId, DISPONIBLE)
+    activate VDAO
+    VDAO -> DB : UPDATE vehicule\nSET statut = 'DISPONIBLE'\nWHERE id = ?
+    DB --> VDAO : 1 ligne mise à jour
+    VDAO --> Service : OK
+    deactivate VDAO
+
+    Service -> DB : COMMIT
+  end
+
+  Service --> UI : Location (CLOTUREE)
+  deactivate Service
+  UI -> UI : Rafraîchit tableau Locations,\nCatalogue Véhicules et compteurs Disponibles/Loués
+  UI --> Agent : AlertUtil.showSuccess("Location clôturée.\nLe véhicule est de nouveau Disponible.")
+end
+deactivate UI
+
+@enduml

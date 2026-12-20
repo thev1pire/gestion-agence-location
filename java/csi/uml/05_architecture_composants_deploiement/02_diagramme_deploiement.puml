@@ -1,0 +1,43 @@
+@startuml 02_diagramme_deploiement
+title Diagramme de Déploiement - Agence Locale de Location de Voitures (JavaFX + JDBC)
+
+skinparam shadowing false
+skinparam node {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A8A
+  FontStyle bold
+}
+skinparam artifact {
+  BackgroundColor #EFF6FF
+  BorderColor #1E3A8A
+}
+
+node "Poste de Travail Agent d'Agence\n<<Windows / Linux / macOS>>" as PosteAgent {
+  node "JVM (OpenJDK 17 / 21 LTS)\n+ Runtime JavaFX 21" as JVM {
+    artifact "location-voitures.jar\n(Application Desktop JavaFX)" as AppJar
+    artifact "Driver JDBC\n(mysql-connector-j / sqlite-jdbc)" as JdbcDriver
+    artifact "config.properties\n(URL BDD, Credentials)" as Config
+  }
+
+  database "Option A : Mode Autonome\n(SQLite 3 Local)\nlocation_agence.db" as SQLiteDB #F0FDF4
+}
+
+node "Serveur Local d'Agence (Option B : Multi-postes LAN)\n<<Windows Server / Linux>>" as ServerLAN {
+  node "SGBD MySQL 8.0 Server\nPort TCP 3306" as MySQLNode {
+    database "Base : agence_location_db\n(vehicule, client, location)" as MySQLDB #FEFCE8
+  }
+}
+
+AppJar --> Config : lit configuration
+AppJar --> JdbcDriver : utilise API JDBC
+
+JdbcDriver --> SQLiteDB : "Accès Fichier Local\n(jdbc:sqlite:...)"
+JdbcDriver --> MySQLDB : "TCP/IP LAN (Port 3306)\n(jdbc:mysql://serveur-agence:3306/...)"
+
+note bottom of PosteAgent
+  Deux modes de déploiement possibles sans changer le code métier :
+  - Option A (SQLite) : déploiement instantané mono-poste (zéro serveur).
+  - Option B (MySQL LAN) : partage temps réel entre plusieurs postes au comptoir.
+end note
+
+@enduml

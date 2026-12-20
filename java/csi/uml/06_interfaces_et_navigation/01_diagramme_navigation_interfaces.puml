@@ -1,0 +1,67 @@
+@startuml 01_diagramme_navigation_interfaces
+title Diagramme de Navigation des Interfaces (Cinématique des 3 Écrans JavaFX)
+
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A8A
+  FontSize 11
+}
+
+[*] --> MainShell : Lancement MainApp.start()
+
+state "Fenêtre Principale (main.fxml - BorderPane)" as MainShell #F8FAFC {
+
+  state "Bandeau KPIs Temps Réel\n(Total, Disponibles, Loués, En cours, CA)" as KPIBar #FEFCE8
+
+  state "Écran 1 : Catalogue des Véhicules\n(vehicules.fxml)" as EcranVehicules #EFF6FF {
+    state "Liste Parc & Badges Statut" as ListeVeh
+    state "Filtre : Disponibles uniquement\n+ Recherche marque/matricule" as FiltreVeh
+    state "Formulaire CRUD Véhicule\n(Ajouter / Modifier)" as FormVeh
+
+    ListeVeh --> FiltreVeh : Cocher filtre / Saisir recherche
+    FiltreVeh --> ListeVeh : Réinitialiser filtres
+    ListeVeh --> FormVeh : Clic "+ Ajouter" / "Modifier"
+    FormVeh --> ListeVeh : Sauvegarde validée / Annuler
+  }
+
+  state "Écran 2 : Gestion des Clients\n(clients.fxml)" as EcranClients #F0FDF4 {
+    state "Tableau Clients & Recherche" as ListeCli
+    state "Formulaire CRUD Client\n(CIN, Permis, Coordonnées)" as FormCli
+
+    ListeCli --> FormCli : Sélection client / "+ Nouveau"
+    FormCli --> ListeCli : Enregistrer / Supprimer / Annuler
+  }
+
+  state "Écran 3 : Création & Clôture de Location\n(locations.fxml)" as EcranLocations #FFF7ED {
+    state "Formulaire Nouvelle Location\n+ Simulateur Prix & Remise (>7j)" as FormLoc
+    state "Tableau Suivi des Locations\n(Filtre: En cours / Clôturées / Toutes)" as ListeLoc
+    state "Dialogue Confirmation Clôture" as ConfirmCloture
+
+    FormLoc --> ListeLoc : "Créer location" réussie\n(véhicule -> LOUE)
+    ListeLoc --> ConfirmCloture : Clic "Clôturer la location"
+    ConfirmCloture --> ListeLoc : Confirmé (location -> CLOTUREE,\nvéhicule -> DISPONIBLE)
+    ConfirmCloture --> ListeLoc : Annulé
+  }
+
+  state "Alerte BusinessException\n(AlertUtil - Modale JavaFX)" as AlertModal #FEF2F2
+
+  ' Navigation via le menu latéral (Sidebar)
+  EcranVehicules --> EcranClients : Menu Sidebar "Clients"
+  EcranVehicules --> EcranLocations : Menu Sidebar "Locations"\nou "Louer ce véhicule ->"
+  EcranClients --> EcranVehicules : Menu Sidebar "Véhicules"
+  EcranClients --> EcranLocations : Menu Sidebar "Locations"
+  EcranLocations --> EcranVehicules : Menu Sidebar "Véhicules"
+  EcranLocations --> EcranClients : Menu Sidebar "Clients"
+
+  ' Interactions erreurs métier
+  FormVeh --> AlertModal : Prix <= 0 / Immat dupliquée
+  FormCli --> AlertModal : CIN/Permis dupliqué / Suppression bloquée
+  FormLoc --> AlertModal : dateFin <= dateDebut / Véhicule déjà LOUE
+  ConfirmCloture --> AlertModal : Déjà clôturée
+  AlertModal --> EcranLocations : Clic OK (retour écran actif)
+}
+
+MainShell --> [*] : Fermeture de l'application
+
+@enduml

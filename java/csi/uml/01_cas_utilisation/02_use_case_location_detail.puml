@@ -1,0 +1,61 @@
+@startuml 02_use_case_location_detail
+title Zoom Cas d'Utilisation - Cycle de Location & Règles Métier (Service + BusinessException)
+left to right direction
+
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #1E3A8A
+  ArrowColor #334155
+  FontSize 12
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #64748B
+  FontStyle bold
+}
+
+actor "Agent d'Agence" as Agent
+
+rectangle "Module LocationService (Logique Métier & Exceptions)" {
+
+  usecase "UC12 - Créer une location" as UC_Creer
+  usecase "UC12a - Sélectionner client\net véhicule" as UC_Select
+  usecase "UC12b - Saisir dateDebut\net dateFin" as UC_Dates
+  usecase "UC12c - Prévisualiser le devis\nen temps réel" as UC_Devis
+  usecase "UC13 - Contrôler dateFin > dateDebut" as UC_CheckDates
+  usecase "UC14 - Contrôler statut == DISPONIBLE" as UC_CheckDispo
+  usecase "UC15 - Calculer montant brut\n(jours × prix/jour)" as UC_Brut
+  usecase "UC15a - Appliquer remise automatique\n(-10% si jours > 7)" as UC_Remise
+  usecase "UC16 - Enregistrer location (EN_COURS)\n& passer véhicule à LOUE" as UC_Persist
+
+  usecase "UC18 - Clôturer une location" as UC_Cloturer
+  usecase "UC18a - Vérifier statut == EN_COURS" as UC_CheckEnCours
+  usecase "UC19 - Passer location à CLOTUREE\n& véhicule à DISPONIBLE" as UC_Libere
+
+  usecase "EXC - Lever BusinessException\n(Blocage + Alerte JavaFX)" as UC_Exc #FEF2F2
+}
+
+Agent --> UC_Creer
+Agent --> UC_Cloturer
+
+UC_Creer ..> UC_Select : <<include>>
+UC_Creer ..> UC_Dates : <<include>>
+UC_Creer ..> UC_CheckDates : <<include>>
+UC_Creer ..> UC_CheckDispo : <<include>>
+UC_Creer ..> UC_Brut : <<include>>
+UC_Creer ..> UC_Persist : <<include>>
+
+UC_Devis ..> UC_Creer : <<extend>>
+UC_Remise ..> UC_Brut : <<extend>>\n[nombreJours > 7]
+
+UC_Cloturer ..> UC_CheckEnCours : <<include>>
+UC_Cloturer ..> UC_Libere : <<include>>
+
+UC_Exc ..> UC_CheckDates : <<extend>>\n[dateFin <= dateDebut]
+UC_Exc ..> UC_CheckDispo : <<extend>>\n[statut == LOUE]
+UC_Exc ..> UC_CheckEnCours : <<extend>>\n[déjà CLOTUREE]
+
+@enduml

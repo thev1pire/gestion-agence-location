@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="580" viewBox="0 0 1140 580">
+  <defs>
+    <style>
+      .outer-frame { fill: #ffffff; stroke: #2c4770; stroke-width: 2; }
+      .panel { fill: #fafafa; stroke: #8c96a4; stroke-width: 1.4; rx: 8; ry: 8; }
+      .inner-card { fill: #ffffff; stroke: #eceff3; stroke-width: 1; rx: 6; ry: 6; }
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #2d3138; text-anchor: middle; letter-spacing: 0.4px; }
+      .label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 500; fill: #374151; }
+      .th { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; font-weight: 600; fill: #4b5563; }
+      .td { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13.5px; fill: #2d3138; }
+      .muted { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #6b7280; }
+      .kpi-num { font-family: 'Segoe UI', Arial, sans-serif; font-size: 24px; font-weight: 700; fill: #1f2937; text-anchor: middle; }
+      .btn { fill: #f9fafb; stroke: #9ca3af; stroke-width: 1.2; rx: 6; ry: 6; }
+      .btn-text { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 500; fill: #1f2937; text-anchor: middle; }
+      .btn-sm { fill: #ffffff; stroke: #9ca3af; stroke-width: 1.1; rx: 5; ry: 5; }
+      .btn-sm-text { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #374151; text-anchor: middle; }
+      .kpi-box { fill: #ffffff; stroke: #d1d5db; stroke-width: 1.2; rx: 6; ry: 6; }
+      .row-line { stroke: #f1f3f5; stroke-width: 1; }
+    </style>
+  </defs>
+
+  <!-- Cadre bleu fin extérieur (identique à l'image de référence) -->
+  <rect x="6" y="6" width="1128" height="568" class="outer-frame"/>
+
+  <!-- ==================== PANNEAU 1 : ACCUEIL & NAVIGATION ==================== -->
+  <rect x="24" y="24" width="346" height="532" class="panel"/>
+  <text x="197" y="72" class="title">ACCUEIL — AUTOLOC PRO</text>
+
+  <!-- Encadré Menu de Navigation (SceneManager) -->
+  <rect x="44" y="98" width="306" height="222" class="inner-card"/>
+  <text x="60" y="124" class="muted">Navigation Multi-Scènes (SceneManager)</text>
+
+  <rect x="60" y="138" width="274" height="44" class="btn"/>
+  <text x="197" y="165" class="btn-text">Catalogue des Véhicules</text>
+
+  <rect x="60" y="196" width="274" height="44" class="btn"/>
+  <text x="197" y="223" class="btn-text">Gestion des Clients</text>
+
+  <rect x="60" y="254" width="274" height="44" class="btn"/>
+  <text x="197" y="281" class="btn-text">Création &amp; Clôture de Location</text>
+
+  <!-- Indicateurs Temps Réel -->
+  <rect x="44" y="338" width="306" height="196" class="inner-card"/>
+  <text x="60" y="364" class="muted">Suivi Temps Réel du Parc</text>
+
+  <rect x="60" y="378" width="130" height="66" class="kpi-box"/>
+  <text x="125" y="408" class="kpi-num">05</text>
+  <text x="125" y="430" class="muted" text-anchor="middle">Disponibles</text>
+
+  <rect x="204" y="378" width="130" height="66" class="kpi-box"/>
+  <text x="269" y="408" class="kpi-num">03</text>
+  <text x="269" y="430" class="muted" text-anchor="middle">Loués</text>
+
+  <rect x="60" y="456" width="130" height="62" class="kpi-box"/>
+  <text x="125" y="485" class="kpi-num">03</text>
+  <text x="125" y="506" class="muted" text-anchor="middle">En cours</text>
+
+  <rect x="204" y="456" width="130" height="62" class="kpi-box"/>
+  <text x="269" y="485" class="kpi-num">08</text>
+  <text x="269" y="506" class="muted" text-anchor="middle">Total Parc</text>
+
+  <!-- ==================== PANNEAU 2 : VÉHICULES DISPONIBLES ==================== -->
+  <rect x="397" y="24" width="346" height="532" class="panel"/>
+  <text x="570" y="72" class="title">VÉHICULES DISPONIBLES</text>
+
+  <rect x="417" y="98" width="306" height="364" class="inner-card"/>
+  <text x="432" y="130" class="th">Immat.</text>
+  <text x="515" y="130" class="th">Modèle</text>
+  <text x="605" y="130" class="th">Prix/j</text>
+  <text x="665" y="130" class="th">Action</text>
+  <line x1="426" y1="142" x2="714" y2="142" class="row-line"/>
+
+  <text x="432" y="176" class="td">12345-A</text>
+  <text x="515" y="176" class="td">Logan</text>
+  <text x="605" y="176" class="td">300</text>
+  <rect x="660" y="158" width="52" height="26" class="btn-sm"/>
+  <text x="686" y="175" class="btn-sm-text">Louer</text>
+  <line x1="426" y1="196" x2="714" y2="196" class="row-line"/>
+
+  <text x="432" y="230" class="td">11223-D</text>
+  <text x="515" y="230" class="td">2008</text>
+  <text x="605" y="230" class="td">500</text>
+  <rect x="660" y="212" width="52" height="26" class="btn-sm"/>
+  <text x="686" y="229" class="btn-sm-text">Louer</text>
+  <line x1="426" y1="250" x2="714" y2="250" class="row-line"/>
+
+  <text x="432" y="284" class="td">77889-A</text>
+  <text x="515" y="284" class="td">208</text>
+  <text x="605" y="284" class="td">320</text>
+  <rect x="660" y="266" width="52" height="26" class="btn-sm"/>
+  <text x="686" y="283" class="btn-sm-text">Louer</text>
+  <line x1="426" y1="304" x2="714" y2="304" class="row-line"/>
+
+  <text x="432" y="338" class="td">99001-B</text>
+  <text x="515" y="338" class="td">Duster</text>
+  <text x="605" y="338" class="td">450</text>
+  <rect x="660" y="320" width="52" height="26" class="btn-sm"/>
+  <text x="686" y="337" class="btn-sm-text">Louer</text>
+
+  <text x="570" y="420" class="muted" text-anchor="middle">Filtré sur statut = DISPONIBLE</text>
+
+  <rect x="442" y="482" width="256" height="42" class="btn"/>
+  <text x="570" y="508" class="btn-text">Voir tout le catalogue</text>
+
+  <!-- ==================== PANNEAU 3 : LOCATIONS EN COURS ==================== -->
+  <rect x="770" y="24" width="346" height="532" class="panel"/>
+  <text x="943" y="72" class="title">LOCATIONS EN COURS</text>
+
+  <rect x="790" y="98" width="306" height="364" class="inner-card"/>
+  <text x="804" y="130" class="th">ID</text>
+  <text x="836" y="130" class="th">Client</text>
+  <text x="932" y="130" class="th">Véhicule</text>
+  <text x="1024" y="130" class="th">Action</text>
+  <line x1="799" y1="142" x2="1087" y2="142" class="row-line"/>
+
+  <text x="804" y="176" class="td">01</text>
+  <text x="836" y="176" class="td">Y. Alami</text>
+  <text x="932" y="176" class="td">Clio 5</text>
+  <rect x="1014" y="158" width="68" height="26" class="btn-sm"/>
+  <text x="1048" y="175" class="btn-sm-text">Clôturer</text>
+  <line x1="799" y1="196" x2="1087" y2="196" class="row-line"/>
+
+  <text x="804" y="230" class="td">02</text>
+  <text x="836" y="230" class="td">S. Idrissi</text>
+  <text x="932" y="230" class="td">Golf 8</text>
+  <rect x="1014" y="212" width="68" height="26" class="btn-sm"/>
+  <text x="1048" y="229" class="btn-sm-text">Clôturer</text>
+  <line x1="799" y1="250" x2="1087" y2="250" class="row-line"/>
+
+  <text x="804" y="284" class="td">03</text>
+  <text x="836" y="284" class="td">K. Bennani</text>
+  <text x="932" y="284" class="td">Tucson</text>
+  <rect x="1014" y="266" width="68" height="26" class="btn-sm"/>
+  <text x="1048" y="283" class="btn-sm-text">Clôturer</text>
+
+  <text x="943" y="420" class="muted" text-anchor="middle">Clôture → Véhicule redevient DISPONIBLE</text>
+
+  <rect x="815" y="482" width="256" height="42" class="btn"/>
+  <text x="943" y="508" class="btn-text">+ Nouvelle Location</text>
+</svg>

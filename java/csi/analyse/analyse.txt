@@ -1,0 +1,14 @@
+Gestion de Location de Voitures (Agence Locale)
+Besoin réel : Automatiser le calcul du prix de location et suivre en temps réel quels véhicules sont disponibles ou en cours de location.
+
+Modèles (3 tables) : Vehicule, Client, Location.
+
+Logique métier (Service + BusinessException) :
+
+Calcul automatique du montant total (nombre de jours × prix/jour) avec remise automatique si la durée dépasse 7 jours.
+
+Passage automatique du statut du véhicule à « Loué » (et blocage si déjà loué) puis retour à « Disponible » à la clôture.
+
+Vérification de la cohérence des dates (dateFin > dateDebut).
+
+Écrans JavaFX : Catalogue des véhicules (avec filtre disponibles), Gestion des clients, Création/Clôture de location.

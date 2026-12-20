@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoLoc Pro — Scénarios BusinessException (Maquette JavaFX)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="fx-window">
+    <div class="fx-titlebar">
+      <div class="fx-titlebar-left">
+        <span class="fx-app-icon">A</span>
+        <span>AutoLoc Pro — Gestion de Location de Voitures (Agence Locale)</span>
+        <span class="fx-titlebar-meta">| AlertUtil.java &amp; BusinessException.java</span>
+      </div>
+      <div class="fx-win-controls">
+        <span>—</span><span>□</span><span class="close">✕</span>
+      </div>
+    </div>
+
+    <div class="fx-shell">
+      <aside class="fx-sidebar">
+        <div class="brand-box">
+          <div class="brand-name">Auto<span>Loc</span> Pro</div>
+          <div class="brand-sub">Agence Locale • JavaFX 21</div>
+        </div>
+
+        <div class="nav-section-label">Navigation (SceneManager)</div>
+        <nav class="sidebar-nav">
+          <a href="accueil.html" class="sidebar-link"><span class="sidebar-link-main">🏠 Accueil / Dashboard</span></a>
+          <a href="index.html" class="sidebar-link">
+            <span class="sidebar-link-main">🚗 Catalogue Véhicules</span>
+            <span class="sidebar-pill" id="sideVehCount">0/0</span>
+          </a>
+          <a href="clients.html" class="sidebar-link">
+            <span class="sidebar-link-main">👤 Gestion Clients</span>
+            <span class="sidebar-pill" id="sideCliCount">0</span>
+          </a>
+          <a href="locations.html" class="sidebar-link">
+            <span class="sidebar-link-main">📋 Locations &amp; Clôture</span>
+            <span class="sidebar-pill" id="sideLocCount">0</span>
+          </a>
+          <a href="exceptions.html" class="sidebar-link active"><span class="sidebar-link-main">⚠️ Scénarios Erreurs</span></a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <strong>Couche Exceptions</strong>
+          Toutes les règles métier sont centralisées dans les Services et remontées proprement via <code>AlertUtil</code>.
+        </div>
+      </aside>
+
+      <main class="fx-main">
+        <section class="kpi-strip">
+          <div class="kpi-card"><span class="kpi-label">Total Parc</span><span class="kpi-value" id="kpiTotalVeh">0</span></div>
+          <div class="kpi-card green"><span class="kpi-label">Disponibles</span><span class="kpi-value" id="kpiDispo">0</span></div>
+          <div class="kpi-card red"><span class="kpi-label">Actuellement Loués</span><span class="kpi-value" id="kpiLoues">0</span></div>
+          <div class="kpi-card amber"><span class="kpi-label">Locations En Cours</span><span class="kpi-value" id="kpiEnCours">0</span></div>
+          <div class="kpi-card blue"><span class="kpi-label">Chiffre d'Affaires</span><span class="kpi-value" id="kpiCA">0 DH</span></div>
+        </section>
+
+        <div class="fx-content">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Centre de Démonstration — <code>BusinessException</code></h1>
+              <p class="page-subtitle">Déclenchez en 1 clic chaque boîte de dialogue JavaFX d'erreur métier pour vos captures de rapport CSI et soutenance</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Catalogue des Règles Métier &amp; Simulations d'Alertes JavaFX</span>
+            </div>
+            <div class="table-wrap">
+              <table class="fx-table">
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Service</th>
+                    <th>Règle métier contrôlée</th>
+                    <th>Simulation JavaFX</th>
+                  </tr>
+                </thead>
+                <tbody id="excTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="fx-statusbar">
+          <span><span class="status-dot"></span>Exception métier typée : com.autoloc.exceptions.BusinessException</span>
+          <span>Service → throws BusinessException → Controller → AlertUtil</span>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="app-state.js"></script>
+  <script>
+    initMockupChrome('exceptions');
+
+    const scenarios = [
+      {
+        code: 'ERR-04',
+        service: 'LocationService',
+        rule: 'Cohérence stricte des dates : dateFin > dateDebut',
+        header: 'Dates de location incohérentes',
+        msg: 'La date de fin doit être strictement postérieure à la date de début (dateFin > dateDebut). Aucun contrat enregistré.'
+      },
+      {
+        code: 'ERR-06',
+        service: 'LocationService',
+        rule: 'Blocage de double location si véhicule déjà au statut LOUE',
+        header: 'Véhicule déjà en cours de location',
+        msg: 'Opération refusée : Renault Clio 5 (67890-B-26) est déjà au statut « LOUE ». Veuillez sélectionner un véhicule disponible.'
+      },
+      {
+        code: 'ERR-07',
+        service: 'LocationService',
+        rule: 'Interdiction de clôturer une location déjà CLOTUREE',
+        header: 'Location déjà clôturée',
+        msg: 'Cette location est déjà clôturée et le véhicule a déjà été restitué.'
+      },
+      {
+        code: 'ERR-08',
+        service: 'VehiculeService',
+        rule: 'Unicité stricte de l\'immatriculation en base de données',
+        header: 'Immatriculation en doublon',
+        msg: 'Un véhicule avec l\'immatriculation « 12345-A-26 » existe déjà dans le parc automobile.'
+      },
+      {
+        code: 'ERR-09',
+        service: 'VehiculeService',
+        rule: 'Prix journalier strictement positif (prixParJour > 0)',
+        header: 'Tarif journalier invalide',
+        msg: 'Le prix journalier doit être strictement supérieur à 0 DH.'
+      },
+      {
+        code: 'ERR-10',
+        service: 'ClientService',
+        rule: 'Unicité du CIN et du numéro de permis de conduire',
+        header: 'Doublon CIN ou N° de Permis',
+        msg: 'Un client possédant ce CIN ou ce numéro de permis est déjà enregistré dans l\'agence.'
+      },
+      {
+        code: 'ERR-11',
+        service: 'VehiculeService',
+        rule: 'Interdiction de supprimer un véhicule actuellement LOUE',
+        header: 'Suppression véhicule refusée',
+        msg: 'Impossible de supprimer Renault Clio 5 (67890-B-26) : ce véhicule est actuellement en cours de location.'
+      },
+      {
+        code: 'ERR-12',
+        service: 'ClientService',
+        rule: 'Interdiction de supprimer un client rattaché à des locations',
+        header: 'Suppression client refusée',
+        msg: 'Impossible de supprimer Alami Youssef : ce client possède 2 location(s) enregistrée(s) dans le système.'
+      }
+    ];
+
+    document.getElementById('excTableBody').innerHTML = scenarios.map((s, idx) => `
+      <tr>
+        <td class="mono"><span class="badge badge-loue">${s.code}</span></td>
+        <td class="mono">${s.service}</td>
+        <td>${s.rule}</td>
+        <td>
+          <button class="btn btn-danger btn-sm" onclick="triggerScenario(${idx})">Déclencher Alerte JavaFX</button>
+        </td>
+      </tr>
+    `).join('');
+
+    window.triggerScenario = function(idx) {
+      const s = scenarios[idx];
+      showFxAlert({
+        type: 'warning',
+        title: `Règle Métier — ${s.service}`,
+        header: s.header,
+        message: s.msg,
+        code: s.code
+      });
+    };
+  </script>
+</body>
+</html>

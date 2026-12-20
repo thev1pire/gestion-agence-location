@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="3. Tests Unitaires Services JUnit 5 (Étape 2.3)" type="JUnit" factoryName="JUnit">
+    <module name="AutoLocPro" />
+    <option name="PACKAGE_NAME" value="com.autoloc.services" />
+    <option name="MAIN_CLASS_NAME" value="com.autoloc.services.ServiceTest" />
+    <option name="TEST_OBJECT" value="class" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

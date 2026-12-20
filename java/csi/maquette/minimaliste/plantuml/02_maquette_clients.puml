@@ -1,0 +1,55 @@
+@startsalt
+{+
+  {
+    {+
+      <b>GESTION CLIENTS</b>
+      ..
+      {
+        "Search...          " | [Add Client]
+      }
+      {-
+        <b>ID</b> | <b>Prenom</b> | <b>Nom</b> | <b>Actions</b>
+        01 | Youssef | Alami   | [View]
+        02 | Sara    | Idrissi | [View]
+        03 | Karim   | Bennani | [View]
+      }
+      ..
+      {
+        [<] | [1] | [2] | [3] | [>]
+      }
+    } | {+
+      <b>AJOUTER CLIENT</b>
+      ..
+      CIN
+      "AB123456                 "
+      Nom
+      "Alami                    "
+      Prenom
+      "Youssef                  "
+      Telephone
+      "0661223344               "
+      Numero Permis
+      "P-2019-88412             "
+      ..
+      {
+        [   Save   ] | [  Cancel  ]
+      }
+    } | {+
+      <b>DETAILS CLIENT</b>
+      ..
+      {
+        ID        | 001
+        CIN       | "AB123456        "
+        Nom       | "Alami           "
+        Prenom    | "Youssef         "
+        Telephone | "0661223344      "
+        Permis    | "P-2019-88412    "
+      }
+      ..
+      {
+        [  Update  ] | [  Delete  ]
+      }
+    }
+  }
+}
+@endsalt

@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="580" viewBox="0 0 1140 580">
+  <defs>
+    <style>
+      .outer-frame { fill: #ffffff; stroke: #2c4770; stroke-width: 2; }
+      .panel { fill: #fafafa; stroke: #8c96a4; stroke-width: 1.4; rx: 8; ry: 8; }
+      .inner-card { fill: #ffffff; stroke: #eceff3; stroke-width: 1; rx: 6; ry: 6; }
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #2d3138; text-anchor: middle; letter-spacing: 0.4px; }
+      .label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 500; fill: #374151; }
+      .th { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; font-weight: 600; fill: #4b5563; }
+      .td { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13.5px; fill: #2d3138; }
+      .muted { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #6b7280; }
+      .input { fill: #ffffff; stroke: #9ca3af; stroke-width: 1.2; rx: 6; ry: 6; }
+      .btn { fill: #f9fafb; stroke: #9ca3af; stroke-width: 1.2; rx: 6; ry: 6; }
+      .btn-text { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 500; fill: #1f2937; text-anchor: middle; }
+      .btn-sm { fill: #ffffff; stroke: #9ca3af; stroke-width: 1.1; rx: 5; ry: 5; }
+      .btn-sm-text { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #374151; text-anchor: middle; }
+      .page-box { fill: #ffffff; stroke: #9ca3af; stroke-width: 1.1; rx: 5; ry: 5; }
+      .page-box-active { fill: #f3f4f6; stroke: #4b5563; stroke-width: 1.3; rx: 5; ry: 5; }
+      .row-line { stroke: #f1f3f5; stroke-width: 1; }
+    </style>
+  </defs>
+
+  <!-- Cadre bleu extérieur -->
+  <rect x="6" y="6" width="1128" height="568" class="outer-frame"/>
+
+  <!-- ==================== PANNEAU 1 : GESTION CLIENTS ==================== -->
+  <rect x="24" y="24" width="346" height="532" class="panel"/>
+  <text x="197" y="72" class="title">GESTION CLIENTS</text>
+
+  <!-- Search + Add Client -->
+  <rect x="42" y="106" width="188" height="38" class="input"/>
+  <circle cx="60" cy="124" r="6" fill="none" stroke="#4b5563" stroke-width="1.6"/>
+  <line x1="65" y1="129" x2="70" y2="134" stroke="#4b5563" stroke-width="1.6"/>
+  <text x="78" y="130" class="muted">Search...</text>
+
+  <rect x="240" y="106" width="112" height="38" class="btn"/>
+  <text x="296" y="130" class="btn-text">Add Client</text>
+
+  <!-- Tableau -->
+  <rect x="38" y="168" width="318" height="256" class="inner-card"/>
+  <text x="50" y="198" class="th">CIN</text>
+  <text x="122" y="198" class="th">Nom</text>
+  <text x="200" y="198" class="th">Prénom</text>
+  <text x="288" y="198" class="th">Actions</text>
+  <line x1="46" y1="210" x2="348" y2="210" class="row-line"/>
+
+  <text x="50" y="248" class="td">AB1234</text>
+  <text x="122" y="248" class="td">Alami</text>
+  <text x="200" y="248" class="td">Youssef</text>
+  <rect x="288" y="230" width="54" height="26" class="btn-sm"/>
+  <text x="315" y="247" class="btn-sm-text">View</text>
+  <line x1="46" y1="270" x2="348" y2="270" class="row-line"/>
+
+  <text x="50" y="308" class="td">BK7890</text>
+  <text x="122" y="308" class="td">Idrissi</text>
+  <text x="200" y="308" class="td">Sara</text>
+  <rect x="288" y="290" width="54" height="26" class="btn-sm"/>
+  <text x="315" y="307" class="btn-sm-text">View</text>
+  <line x1="46" y1="330" x2="348" y2="330" class="row-line"/>
+
+  <text x="50" y="368" class="td">CD3456</text>
+  <text x="122" y="368" class="td">Bennani</text>
+  <text x="200" y="368" class="td">Karim</text>
+  <rect x="288" y="350" width="54" height="26" class="btn-sm"/>
+  <text x="315" y="367" class="btn-sm-text">View</text>
+
+  <!-- Pagination -->
+  <text x="116" y="486" class="label">&lt;</text>
+  <rect x="138" y="466" width="32" height="30" class="page-box-active"/>
+  <text x="154" y="486" class="btn-sm-text">1</text>
+  <rect x="180" y="466" width="32" height="30" class="page-box"/>
+  <text x="196" y="486" class="btn-sm-text">2</text>
+  <rect x="222" y="466" width="32" height="30" class="page-box"/>
+  <text x="238" y="486" class="btn-sm-text">3</text>
+  <text x="268" y="486" class="label">&gt;</text>
+
+  <!-- ==================== PANNEAU 2 : AJOUTER CLIENT ==================== -->
+  <rect x="397" y="24" width="346" height="532" class="panel"/>
+  <text x="570" y="72" class="title">AJOUTER CLIENT</text>
+
+  <rect x="421" y="102" width="298" height="422" class="inner-card"/>
+
+  <text x="441" y="138" class="label">CIN</text>
+  <rect x="441" y="148" width="258" height="34" class="input"/>
+
+  <text x="441" y="206" class="label">Nom</text>
+  <rect x="441" y="216" width="258" height="34" class="input"/>
+
+  <text x="441" y="274" class="label">Prénom</text>
+  <rect x="441" y="284" width="258" height="34" class="input"/>
+
+  <text x="441" y="342" class="label">Téléphone</text>
+  <rect x="441" y="352" width="258" height="34" class="input"/>
+
+  <text x="441" y="410" class="label">N° Permis de Conduire</text>
+  <rect x="441" y="420" width="258" height="34" class="input"/>
+
+  <rect x="441" y="472" width="122" height="38" class="btn"/>
+  <text x="502" y="496" class="btn-text">Save</text>
+
+  <rect x="577" y="472" width="122" height="38" class="btn"/>
+  <text x="638" y="496" class="btn-text">Cancel</text>
+
+  <!-- ==================== PANNEAU 3 : DÉTAILS CLIENT ==================== -->
+  <rect x="770" y="24" width="346" height="532" class="panel"/>
+  <text x="943" y="72" class="title">DÉTAILS CLIENT</text>
+
+  <rect x="794" y="102" width="298" height="422" class="inner-card"/>
+
+  <text x="814" y="140" class="label">ID</text>
+  <text x="902" y="140" class="label">001</text>
+
+  <text x="814" y="190" class="label">CIN</text>
+  <rect x="902" y="170" width="170" height="32" class="input"/>
+
+  <text x="814" y="242" class="label">Nom</text>
+  <rect x="902" y="222" width="170" height="32" class="input"/>
+
+  <text x="814" y="294" class="label">Prénom</text>
+  <rect x="902" y="274" width="170" height="32" class="input"/>
+
+  <text x="814" y="346" class="label">Téléphone</text>
+  <rect x="902" y="326" width="170" height="32" class="input"/>
+
+  <text x="814" y="398" class="label">N° Permis</text>
+  <rect x="902" y="378" width="170" height="32" class="input"/>
+
+  <text x="943" y="446" class="muted" text-anchor="middle">Unicité CIN/Permis • Suppression protégée</text>
+
+  <rect x="814" y="472" width="122" height="38" class="btn"/>
+  <text x="875" y="496" class="btn-text">Update</text>
+
+  <rect x="950" y="472" width="122" height="38" class="btn"/>
+  <text x="1011" y="496" class="btn-text">Delete</text>
+</svg>

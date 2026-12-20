@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoLoc Pro — Fiche Détails Véhicule (Maquette JavaFX)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="fx-window">
+    <div class="fx-titlebar">
+      <div class="fx-titlebar-left">
+        <span class="fx-app-icon">A</span>
+        <span>AutoLoc Pro — Gestion de Location de Voitures (Agence Locale)</span>
+        <span class="fx-titlebar-meta">| vehicule_detail_view.fxml</span>
+      </div>
+      <div class="fx-win-controls">
+        <span>—</span><span>□</span><span class="close">✕</span>
+      </div>
+    </div>
+
+    <div class="fx-shell">
+      <aside class="fx-sidebar">
+        <div class="brand-box">
+          <div class="brand-name">Auto<span>Loc</span> Pro</div>
+          <div class="brand-sub">Agence Locale • JavaFX 21</div>
+        </div>
+
+        <div class="nav-section-label">Navigation (SceneManager)</div>
+        <nav class="sidebar-nav">
+          <a href="accueil.html" class="sidebar-link"><span class="sidebar-link-main">🏠 Accueil / Dashboard</span></a>
+          <a href="index.html" class="sidebar-link active">
+            <span class="sidebar-link-main">🚗 Catalogue Véhicules</span>
+            <span class="sidebar-pill" id="sideVehCount">0/0</span>
+          </a>
+          <a href="clients.html" class="sidebar-link">
+            <span class="sidebar-link-main">👤 Gestion Clients</span>
+            <span class="sidebar-pill" id="sideCliCount">0</span>
+          </a>
+          <a href="locations.html" class="sidebar-link">
+            <span class="sidebar-link-main">📋 Locations &amp; Clôture</span>
+            <span class="sidebar-pill" id="sideLocCount">0</span>
+          </a>
+          <a href="exceptions.html" class="sidebar-link"><span class="sidebar-link-main">⚠️ Scénarios Erreurs</span></a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <strong>Fiche Véhicule</strong>
+          Modification &amp; suppression protégées par <code>VehiculeService</code>.<br />
+          <span class="tag-rule">ERR-08 | ERR-09 | ERR-11</span>
+        </div>
+      </aside>
+
+      <main class="fx-main">
+        <section class="kpi-strip">
+          <div class="kpi-card"><span class="kpi-label">Total Parc</span><span class="kpi-value" id="kpiTotalVeh">0</span></div>
+          <div class="kpi-card green"><span class="kpi-label">Disponibles</span><span class="kpi-value" id="kpiDispo">0</span></div>
+          <div class="kpi-card red"><span class="kpi-label">Actuellement Loués</span><span class="kpi-value" id="kpiLoues">0</span></div>
+          <div class="kpi-card amber"><span class="kpi-label">Locations En Cours</span><span class="kpi-value" id="kpiEnCours">0</span></div>
+          <div class="kpi-card blue"><span class="kpi-label">Chiffre d'Affaires</span><span class="kpi-value" id="kpiCA">0 DH</span></div>
+        </section>
+
+        <div class="fx-content">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title" id="detailTitle">Fiche Détails Véhicule</h1>
+              <p class="page-subtitle">Consultation, mise à jour, suppression protégée et historique des contrats du véhicule</p>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center">
+              <select id="vehSelector" class="select"></select>
+              <a href="index.html" class="btn btn-outline">← Retour Catalogue</a>
+            </div>
+          </div>
+
+          <div class="location-top-grid">
+            <!-- Formulaire Détails (Update / Delete) -->
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Informations &amp; Édition (ID <span id="lblId" class="mono">001</span>)</span>
+                <span id="detailBadge" class="badge badge-disponible">DISPONIBLE</span>
+              </div>
+              <div class="card-body">
+                <form id="detailVehForm">
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label for="dImmat">Immatriculation *</label>
+                      <input type="text" id="dImmat" class="input mono" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="dAnnee">Année *</label>
+                      <input type="number" id="dAnnee" class="input" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="dMarque">Marque *</label>
+                      <input type="text" id="dMarque" class="input" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="dModele">Modèle *</label>
+                      <input type="text" id="dModele" class="input" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="dCategorie">Catégorie</label>
+                      <select id="dCategorie" class="select">
+                        <option value="Citadine">Citadine</option>
+                        <option value="Berline">Berline</option>
+                        <option value="SUV">SUV</option>
+                        <option value="Utilitaire">Utilitaire</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label for="dCarburant">Carburant</label>
+                      <select id="dCarburant" class="select">
+                        <option value="Diesel">Diesel</option>
+                        <option value="Essence">Essence</option>
+                        <option value="Hybride">Hybride</option>
+                        <option value="Électrique">Électrique</option>
+                      </select>
+                    </div>
+                    <div class="form-group full">
+                      <label for="dPrix">Prix Journalier (DH / jour) *</label>
+                      <input type="number" id="dPrix" class="input" step="10" required />
+                    </div>
+                  </div>
+                  <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Update (Enregistrer)</button>
+                    <button type="button" class="btn btn-danger" id="btnDeleteVeh">Delete (Supprimer)</button>
+                    <a href="locations.html" id="btnRentNow" class="btn btn-success" style="margin-left:auto">Louer ce véhicule →</a>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Synthèse & Historique du véhicule -->
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Historique &amp; Rentabilité du Véhicule</span>
+                <strong id="vehRevenue" style="color:var(--primary); font-size:13.5px">0,00 DH</strong>
+              </div>
+              <div class="table-wrap">
+                <table class="fx-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Client</th>
+                      <th>Période</th>
+                      <th>Total</th>
+                      <th>Statut</th>
+                    </tr>
+                  </thead>
+                  <tbody id="vehHistoryBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fx-statusbar">
+          <span><span class="status-dot"></span>Le statut du véhicule est piloté exclusivement par LocationService</span>
+          <span>VehiculeController → VehiculeService</span>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="app-state.js"></script>
+  <script>
+    initMockupChrome('vehicule-detail');
+
+    const selector = document.getElementById('vehSelector');
+    let currentVehId = null;
+
+    function loadSelector() {
+      const list = AppService.listerVehicules();
+      selector.innerHTML = list.map(v =>
+        `<option value="${v.id}">#${String(v.id).padStart(3,'0')} — ${v.marque} ${v.modele} (${v.immatriculation}) [${v.statut}]</option>`
+      ).join('');
+      const params = new URLSearchParams(window.location.search);
+      const urlId = Number(params.get('id'));
+      if (urlId && list.some(v => v.id === urlId)) {
+        currentVehId = urlId;
+      } else if (list.length > 0) {
+        currentVehId = list[0].id;
+      }
+      selector.value = currentVehId;
+    }
+
+    function renderDetail() {
+      const v = AppService.listerVehicules().find(x => x.id === Number(currentVehId));
+      if (!v) return;
+
+      document.getElementById('detailTitle').textContent = `Fiche Véhicule — ${v.marque} ${v.modele}`;
+      document.getElementById('lblId').textContent = String(v.id).padStart(3, '0');
+      const badge = document.getElementById('detailBadge');
+      badge.className = v.statut === 'DISPONIBLE' ? 'badge badge-disponible' : 'badge badge-loue';
+      badge.textContent = v.statut === 'DISPONIBLE' ? 'DISPONIBLE' : 'LOUÉ';
+
+      document.getElementById('dImmat').value = v.immatriculation;
+      document.getElementById('dAnnee').value = v.annee;
+      document.getElementById('dMarque').value = v.marque;
+      document.getElementById('dModele').value = v.modele;
+      document.getElementById('dCategorie').value = v.categorie;
+      document.getElementById('dCarburant').value = v.carburant;
+      document.getElementById('dPrix').value = v.prixParJour;
+
+      const rentBtn = document.getElementById('btnRentNow');
+      rentBtn.href = `locations.html?vehiculeId=${v.id}`;
+      rentBtn.style.opacity = v.statut === 'DISPONIBLE' ? '1' : '0.5';
+
+      const locs = AppService.listerLocations().filter(l => l.vehiculeId === v.id);
+      const rev = locs.reduce((s, l) => s + Number(l.montantTotal), 0);
+      document.getElementById('vehRevenue').textContent = `CA généré : ${formatMoney(rev)}`;
+
+      document.getElementById('vehHistoryBody').innerHTML = locs.length === 0
+        ? `<tr><td colspan="5" class="empty-state">Aucune location enregistrée pour ce véhicule.</td></tr>`
+        : locs.map(l => `
+          <tr>
+            <td class="mono"><a href="location-detail.html?id=${l.id}" style="color:var(--primary); text-decoration:none">#${String(l.id).padStart(3,'0')}</a></td>
+            <td>${l.client ? l.client.nom + ' ' + l.client.prenom : '—'}</td>
+            <td class="mono" style="font-size:11.5px">${l.dateDebut} → ${l.dateFin}</td>
+            <td class="price-cell">${formatMoney(l.montantTotal)}</td>
+            <td><span class="badge ${l.statut === 'EN_COURS' ? 'badge-encours' : 'badge-cloturee'}">${l.statut === 'EN_COURS' ? 'EN COURS' : 'CLÔTURÉE'}</span></td>
+          </tr>
+        `).join('');
+
+      refreshKpiStrip();
+    }
+
+    document.getElementById('detailVehForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      try {
+        AppService.ajouterOuModifierVehicule({
+          id: Number(currentVehId),
+          immatriculation: document.getElementById('dImmat').value,
+          annee: document.getElementById('dAnnee').value,
+          marque: document.getElementById('dMarque').value,
+          modele: document.getElementById('dModele').value,
+          categorie: document.getElementById('dCategorie').value,
+          carburant: document.getElementById('dCarburant').value,
+          prixParJour: document.getElementById('dPrix').value
+        });
+        loadSelector();
+        selector.value = currentVehId;
+        renderDetail();
+        showFxAlert({ type: 'success', header: 'Véhicule mis à jour', message: 'Les modifications ont été enregistrées avec succès.' });
+      } catch (err) {
+        showFxAlert({ type: 'warning', header: 'Erreur VehiculeService', message: err.message, code: err.codeErreur });
+      }
+    });
+
+    document.getElementById('btnDeleteVeh').addEventListener('click', () => {
+      try {
+        AppService.supprimerVehicule(Number(currentVehId));
+        showFxAlert({ type: 'success', header: 'Véhicule supprimé', message: 'Redirection vers le catalogue...' });
+        setTimeout(() => window.location.href = 'index.html', 900);
+      } catch (err) {
+        showFxAlert({ type: 'warning', header: 'Suppression refusée', message: err.message, code: err.codeErreur || 'ERR-11' });
+      }
+    });
+
+    selector.addEventListener('change', () => { currentVehId = Number(selector.value); renderDetail(); });
+
+    loadSelector();
+    renderDetail();
+  </script>
+</body>
+</html>

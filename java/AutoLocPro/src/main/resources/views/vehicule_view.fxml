@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.autoloc.controllers.VehiculeController">
+
+    <left>
+        <VBox styleClass="sidebar" prefWidth="230">
+            <Label text="AutoLoc Pro" styleClass="brand-title"/>
+            <Label text="Agence Locale • JavaFX 21" styleClass="brand-subtitle"/>
+            <Separator opacity="0.2">
+                <VBox.margin><Insets top="10" bottom="10"/></VBox.margin>
+            </Separator>
+            <Button text="🏠  Accueil / Dashboard" maxWidth="Infinity" styleClass="nav-button" onAction="#goToHome"/>
+            <Button text="🚗  Catalogue Véhicules" maxWidth="Infinity" styleClass="nav-button-active" onAction="#goToVehicules"/>
+            <Button text="👤  Gestion Clients" maxWidth="Infinity" styleClass="nav-button" onAction="#goToClients"/>
+            <Button text="📋  Locations &amp; Clôture" maxWidth="Infinity" styleClass="nav-button" onAction="#goToLocations"/>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox spacing="14">
+            <padding><Insets top="20" right="22" bottom="20" left="22"/></padding>
+
+            <VBox>
+                <Label text="Catalogue des Véhicules" styleClass="page-title"/>
+                <Label text="Filtre des véhicules disponibles en temps réel et gestion du parc automobile" styleClass="page-subtitle"/>
+            </VBox>
+
+            <HBox spacing="16" VBox.vgrow="ALWAYS">
+                <!-- Tableau + Barre de filtres -->
+                <VBox styleClass="card" spacing="12" HBox.hgrow="ALWAYS">
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <TextField fx:id="txtRecherche" promptText="Rechercher matricule, marque, modèle..." prefWidth="240" onKeyReleased="#onFiltrer"/>
+                        <ComboBox fx:id="cmbFiltreCategorie" prefWidth="160" onAction="#onFiltrer"/>
+                        <CheckBox fx:id="chkDisponiblesUniquement" text="Disponibles uniquement"
+                                  style="-fx-font-weight: bold; -fx-text-fill: #047857;" onAction="#onFiltrer"/>
+                    </HBox>
+
+                    <TableView fx:id="tableVehicules" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colId" text="ID" prefWidth="48"/>
+                            <TableColumn fx:id="colImmat" text="Immatriculation" prefWidth="120"/>
+                            <TableColumn fx:id="colModele" text="Véhicule" prefWidth="180"/>
+                            <TableColumn fx:id="colCategorie" text="Catégorie" prefWidth="95"/>
+                            <TableColumn fx:id="colCarburant" text="Carburant" prefWidth="90"/>
+                            <TableColumn fx:id="colPrix" text="Prix / Jour" prefWidth="95"/>
+                            <TableColumn fx:id="colStatut" text="Statut" prefWidth="125"/>
+                        </columns>
+                    </TableView>
+
+                    <HBox alignment="CENTER_LEFT">
+                        <Label fx:id="lblCountInfo" text="0 véhicule(s)" styleClass="page-subtitle" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        <Button text="Supprimer le véhicule sélectionné" styleClass="danger-button" onAction="#onSupprimer"/>
+                    </HBox>
+                </VBox>
+
+                <!-- Formulaire CRUD Véhicule -->
+                <VBox styleClass="card" spacing="10" prefWidth="290">
+                    <Label fx:id="lblFormTitle" text="Ajouter un Véhicule" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+                    <Separator/>
+
+                    <Label text="Immatriculation *"/>
+                    <TextField fx:id="txtImmatriculation" promptText="ex: 24680-A-26"/>
+
+                    <Label text="Marque *"/>
+                    <TextField fx:id="txtMarque" promptText="ex: Dacia"/>
+
+                    <Label text="Modèle *"/>
+                    <TextField fx:id="txtModele" promptText="ex: Logan"/>
+
+                    <Label text="Année *"/>
+                    <TextField fx:id="txtAnnee" promptText="2025"/>
+
+                    <Label text="Catégorie"/>
+                    <ComboBox fx:id="cmbCategorie" maxWidth="Infinity"/>
+
+                    <Label text="Carburant"/>
+                    <ComboBox fx:id="cmbCarburant" maxWidth="Infinity"/>
+
+                    <Label text="Prix journalier (DH) *"/>
+                    <TextField fx:id="txtPrixParJour" promptText="ex: 300"/>
+
+                    <HBox spacing="8">
+                        <VBox.margin><Insets top="8"/></VBox.margin>
+                        <Button text="Enregistrer" styleClass="primary-button" maxWidth="Infinity" HBox.hgrow="ALWAYS" onAction="#onEnregistrer"/>
+                        <Button text="Nouveau" styleClass="outline-button" onAction="#onReinitialiser"/>
+                    </HBox>
+                </VBox>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

@@ -1,0 +1,78 @@
+@startuml 04_seq_gestion_clients
+title Diagramme de Séquence - Gestion des Clients (Ajout, Recherche & Suppression Protégée)
+autonumber
+
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #334155
+  ActorBorderColor #1E3A8A
+  LifeLineBorderColor #64748B
+  ParticipantBackgroundColor #EFF6FF
+  ParticipantBorderColor #1E3A8A
+}
+
+actor "Agent d'Agence" as Agent
+boundary "ClientController\n(JavaFX)" as UI
+control "ClientService\n(Métier)" as Service
+entity "ClientDAO\n(JDBC)" as CDAO
+entity "LocationDAO\n(JDBC)" as LDAO
+database "Base SQL" as DB
+
+== 1. Création d'un Client ==
+Agent -> UI : Remplit fiche client (CIN, Nom, Prénom,\nTéléphone, N° Permis) et clique "Ajouter"
+activate UI
+UI -> Service : ajouterClient(client)
+activate Service
+
+Service -> Service : Valide champs obligatoires\n(CIN, Nom, Prénom, Téléphone, Permis)
+Service -> CDAO : existsByCinOrPermis(cin, numeroPermis)
+activate CDAO
+CDAO -> DB : SELECT COUNT(*) FROM client\nWHERE cin = ? OR numero_permis = ?
+DB --> CDAO : count
+CDAO --> Service : boolean
+deactivate CDAO
+
+alt Champs obligatoires manquants
+  Service --> UI : <<throws>> BusinessException("Tous les champs obligatoires doivent être remplis")
+  UI --> Agent : AlertUtil.showWarning(...)
+else CIN ou N° Permis déjà enregistré
+  Service --> UI : <<throws>> BusinessException("CIN ou numéro de permis déjà existant")
+  UI --> Agent : AlertUtil.showWarning(...)
+else Client valide
+  Service -> Service : client.setDateInscription(LocalDate.now())
+  Service -> CDAO : save(client)
+  activate CDAO
+  CDAO -> DB : INSERT INTO client (...) VALUES (...)
+  DB --> CDAO : id généré
+  CDAO --> Service : Client créé
+  deactivate CDAO
+  Service --> UI : Client créé
+  UI --> Agent : Rafraîchit TableView Clients + succès
+end
+deactivate Service
+
+== 2. Suppression d'un Client ==
+Agent -> UI : Sélectionne un client et clique "Supprimer"
+UI -> Service : supprimerClient(clientId)
+activate Service
+Service -> LDAO : countByClientId(clientId)
+activate LDAO
+LDAO -> DB : SELECT COUNT(*) FROM location WHERE client_id = ?
+DB --> LDAO : nbLocations
+LDAO --> Service : nbLocations
+deactivate LDAO
+
+alt nbLocations > 0
+  Service --> UI : <<throws>> BusinessException\n("Impossible de supprimer un client ayant des locations enregistrées")
+  UI --> Agent : AlertUtil.showWarning(...)
+else nbLocations == 0
+  Service -> CDAO : deleteById(clientId)
+  CDAO -> DB : DELETE FROM client WHERE id = ?
+  DB --> CDAO : OK
+  Service --> UI : void
+  UI --> Agent : Retire le client du tableau + succès
+end
+deactivate Service
+deactivate UI
+
+@enduml

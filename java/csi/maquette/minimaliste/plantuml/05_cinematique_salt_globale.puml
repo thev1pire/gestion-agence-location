@@ -1,0 +1,97 @@
+@startuml 05_cinematique_salt_globale
+title Cinématique des Maquettes Minimalistes JavaFX (PlantUML Salt + SceneManager)
+skinparam shadowing false
+skinparam card {
+  BackgroundColor #FFFFFF
+  BorderColor #64748B
+}
+left to right direction
+
+card Accueil [
+{{salt
+{+
+  <b>ACCUEIL AUTOLOC</b>
+  ..
+  Disponibles : 05  /  Loues : 03
+  --
+  [ Catalogue Vehicules ]
+  [ Gestion Clients     ]
+  [ Gestion Locations   ]
+}
+}}
+]
+
+card EcranVehicules [
+{{salt
+{+
+  <b>GESTION VEHICULES</b>
+  ..
+  {
+    "Search...   " | [Add]
+  }
+  [X] Disponibles uniquement
+  {-
+    ID | Modele | Statut | Action
+    01 | Logan  | Dispo  | [View]
+    02 | Clio 5 | Loue   | [View]
+  }
+}
+}}
+]
+
+card EcranClients [
+{{salt
+{+
+  <b>GESTION CLIENTS</b>
+  ..
+  {
+    "Search...   " | [Add]
+  }
+  {-
+    ID | Prenom  | Nom     | Action
+    01 | Youssef | Alami   | [View]
+    02 | Sara    | Idrissi | [View]
+  }
+}
+}}
+]
+
+card EcranLocations [
+{{salt
+{+
+  <b>CREER / CLOTURER LOCATION</b>
+  ..
+  {
+    Client   | ^Alami Youssef  ^
+    Vehicule | ^Logan (300 DH) ^
+    Debut    | "2026-05-01     "
+    Fin      | "2026-05-11     "
+  }
+  --
+  Total (remise 10%) : <b>2700 DH</b>
+  {
+    [ Save ] | [ Cloturer ]
+  }
+}
+}}
+]
+
+card AlerteBusiness [
+{{salt
+{+
+  <b>BusinessException</b>
+  --
+  ERR-04 : dateFin invalide
+  ERR-06 : Vehicule deja LOUE
+  ..
+  [    OK    ]
+}
+}}
+]
+
+Accueil --> EcranVehicules : SceneManager\n(vehicule_view.fxml)
+Accueil --> EcranClients : SceneManager\n(client_view.fxml)
+Accueil --> EcranLocations : SceneManager\n(location_view.fxml)
+EcranLocations ..> AlerteBusiness : throws BusinessException\n(AlertUtil)
+
+@enduml

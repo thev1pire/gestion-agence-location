@@ -1,0 +1,86 @@
+@startuml 03_diagramme_packages
+title Diagramme de Packages - Architecture Java / JavaFX en Couches
+
+skinparam shadowing false
+skinparam packageStyle folder
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A8A
+  FontStyle bold
+}
+
+package "com.agence.location" {
+
+  package "resources (Vue JavaFX)" #EFF6FF {
+    package "fxml" {
+      [main.fxml]
+      [vehicules.fxml]
+      [clients.fxml]
+      [locations.fxml]
+    }
+    package "css" {
+      [styles.css]
+    }
+  }
+
+  package "controller (Présentation)" #F0FDF4 {
+    [MainController]
+    [VehiculeController]
+    [ClientController]
+    [LocationController]
+  }
+
+  package "service (Logique Métier)" #FEFCE8 {
+    [VehiculeService]
+    [ClientService]
+    [LocationService]
+  }
+
+  package "exception (Erreurs Métier)" #FEF2F2 {
+    [BusinessException]
+  }
+
+  package "dao (Accès Données JDBC)" #F8FAFC {
+    [VehiculeDAO]
+    [ClientDAO]
+    [LocationDAO]
+    package "impl" {
+      [VehiculeDAOImpl]
+      [ClientDAOImpl]
+      [LocationDAOImpl]
+    }
+  }
+
+  package "model (Entités & Enums)" #FFFFFF {
+    [Vehicule]
+    [Client]
+    [Location]
+    [DevisLocation]
+    [StatutVehicule]
+    [StatutLocation]
+  }
+
+  package "util (Utilitaires)" #F1F5F9 {
+    [DatabaseConnection]
+    [AlertUtil]
+  }
+}
+
+' Dépendances strictes entre couches
+fxml ..> controller : fx:controller
+fxml ..> css : stylesheets
+controller ..> service : délègue actions
+controller ..> model : affiche dans TableView
+controller ..> exception : capture BusinessException
+controller ..> util : AlertUtil
+
+service ..> dao : persiste / transactions
+service ..> model : manipule entités
+service ..> exception : lève BusinessException
+service ..> util : DatabaseConnection
+
+impl ..|> dao : implémente
+dao ..> model : mappe ResultSet
+impl ..> util : DatabaseConnection
+
+@enduml

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!-- Étape 3.1 : Écran 1 — Catalogue des Véhicules (avec filtre disponibles) -->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.autoloc.controllers.VehiculeController">
+
+    <left>
+        <VBox styleClass="sidebar" prefWidth="220" spacing="10">
+            <Label text="AutoLoc Pro" style="-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;"/>
+            <Button text="Accueil" maxWidth="Infinity" styleClass="nav-button" onAction="#goToHome"/>
+            <Button text="Gestion Clients" maxWidth="Infinity" styleClass="nav-button" onAction="#goToClients"/>
+            <Button text="Locations &amp; Clôture" maxWidth="Infinity" styleClass="nav-button" onAction="#goToLocations"/>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox spacing="14">
+            <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+            <Label text="Catalogue des Véhicules" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <CheckBox fx:id="chkDisponiblesUniquement" text="Afficher uniquement les disponibles" onAction="#onFiltrerDisponibles"/>
+                <Button text="Supprimer sélection" onAction="#onSupprimerVehicule"/>
+            </HBox>
+
+            <TableView fx:id="tableVehicules" VBox.vgrow="ALWAYS"/>
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <TextField fx:id="txtImmatriculation" promptText="Immatriculation"/>
+                <TextField fx:id="txtMarque" promptText="Marque"/>
+                <TextField fx:id="txtModele" promptText="Modèle"/>
+                <TextField fx:id="txtPrixParJour" promptText="Prix / jour (DH)"/>
+                <Button text="Ajouter" styleClass="primary-button" onAction="#onAjouterVehicule"/>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

@@ -1,0 +1,49 @@
+@startsalt
+{+
+  {
+    {+
+      <b>ACCUEIL AGENCE</b>
+      ..
+      {
+        {+
+          <b>   05   </b>
+          Disponibles
+        } | {+
+          <b>   03   </b>
+          Loues
+        }
+      }
+      ..
+      [ Catalogue des Vehicules ]
+      [   Gestion des Clients   ]
+      [  Locations et Cloture   ]
+    } | {+
+      <b>ERREUR DATES (ERR-04)</b>
+      ..
+      {+
+        <b>BusinessException</b>
+        --
+        La date de fin doit etre
+        strictement posterieure
+        a la date de debut
+        (dateFin > dateDebut).
+        ..
+        [     OK     ]
+      }
+    } | {+
+      <b>VEHICULE LOUE (ERR-06)</b>
+      ..
+      {+
+        <b>BusinessException</b>
+        --
+        Operation refusee :
+        ce vehicule est deja en
+        cours de location (LOUE).
+        Choisissez un vehicule libre.
+        ..
+        [     OK     ]
+      }
+    }
+  }
+}
+@endsalt

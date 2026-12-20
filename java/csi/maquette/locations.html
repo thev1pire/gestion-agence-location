@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoLoc Pro — Création & Clôture de Location (Maquette JavaFX)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="fx-window">
+    <!-- Barre de titre Fenêtre Desktop JavaFX -->
+    <div class="fx-titlebar">
+      <div class="fx-titlebar-left">
+        <span class="fx-app-icon">A</span>
+        <span>AutoLoc Pro — Gestion de Location de Voitures (Agence Locale)</span>
+        <span class="fx-titlebar-meta">| locations.fxml</span>
+      </div>
+      <div class="fx-win-controls">
+        <span>—</span><span>□</span><span class="close">✕</span>
+      </div>
+    </div>
+
+    <!-- BorderPane Principal -->
+    <div class="fx-shell">
+      <!-- Sidebar Gauche -->
+      <aside class="fx-sidebar">
+        <div class="brand-box">
+          <div class="brand-name">Auto<span>Loc</span> Pro</div>
+          <div class="brand-sub">Agence Locale • JavaFX 21</div>
+        </div>
+
+        <div class="nav-section-label">Navigation (SceneManager)</div>
+        <nav class="sidebar-nav">
+          <a href="accueil.html" class="sidebar-link">
+            <span class="sidebar-link-main">🏠 Accueil / Dashboard</span>
+          </a>
+          <a href="index.html" class="sidebar-link">
+            <span class="sidebar-link-main">🚗 Catalogue Véhicules</span>
+            <span class="sidebar-pill" id="sideVehCount">0/0</span>
+          </a>
+          <a href="clients.html" class="sidebar-link">
+            <span class="sidebar-link-main">👤 Gestion Clients</span>
+            <span class="sidebar-pill" id="sideCliCount">0</span>
+          </a>
+          <a href="locations.html" class="sidebar-link active">
+            <span class="sidebar-link-main">📋 Locations &amp; Clôture</span>
+            <span class="sidebar-pill" id="sideLocCount">0</span>
+          </a>
+          <a href="exceptions.html" class="sidebar-link">
+            <span class="sidebar-link-main">⚠️ Scénarios Erreurs</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <strong>LocationService</strong>
+          • Remise <strong>-10%</strong> auto si durée &gt; 7 jours<br />
+          • Vérification <code>dateFin &gt; dateDebut</code><br />
+          • Blocage si véhicule déjà <code>LOUE</code><br />
+          <span class="tag-rule">throws BusinessException</span>
+        </div>
+      </aside>
+
+      <!-- Zone Centrale -->
+      <main class="fx-main">
+        <!-- Bandeau KPIs Temps Réel -->
+        <section class="kpi-strip">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Parc</span>
+            <span class="kpi-value" id="kpiTotalVeh">0</span>
+          </div>
+          <div class="kpi-card green">
+            <span class="kpi-label">Disponibles</span>
+            <span class="kpi-value" id="kpiDispo">0</span>
+          </div>
+          <div class="kpi-card red">
+            <span class="kpi-label">Actuellement Loués</span>
+            <span class="kpi-value" id="kpiLoues">0</span>
+          </div>
+          <div class="kpi-card amber">
+            <span class="kpi-label">Locations En Cours</span>
+            <span class="kpi-value" id="kpiEnCours">0</span>
+          </div>
+          <div class="kpi-card blue">
+            <span class="kpi-label">Chiffre d'Affaires</span>
+            <span class="kpi-value" id="kpiCA">0 DH</span>
+          </div>
+        </section>
+
+        <!-- Contenu de l'Écran 3 -->
+        <div class="fx-content">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Création & Clôture de Location</h1>
+              <p class="page-subtitle">Calcul automatique du tarif avec remise longue durée (&gt; 7 j), contrôle de cohérence et libération automatique du véhicule</p>
+            </div>
+          </div>
+
+          <!-- Partie Haute : Formulaire + Simulateur Temps Réel -->
+          <div class="location-top-grid">
+            <!-- Formulaire Création -->
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Nouveau Contrat de Location</span>
+                <label style="font-size:12px; display:inline-flex; align-items:center; gap:6px; cursor:pointer; color:var(--text-muted)">
+                  <input type="checkbox" id="comboOnlyDispo" />
+                  <span>Filtrer véhicules disponibles</span>
+                </label>
+              </div>
+              <div class="card-body">
+                <form id="locationForm">
+                  <div class="form-grid">
+                    <div class="form-group full">
+                      <label for="locClient">Client *</label>
+                      <select id="locClient" class="select" required></select>
+                    </div>
+                    <div class="form-group full">
+                      <label for="locVehicule">Véhicule * <span style="font-weight:400; color:var(--text-muted)">(sélectionner un véhicule [LOUÉ] permet de tester le blocage)</span></label>
+                      <select id="locVehicule" class="select" required></select>
+                    </div>
+                    <div class="form-group">
+                      <label for="locDateDebut">Date de début (DatePicker) *</label>
+                      <input type="date" id="locDateDebut" class="input" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="locDateFin">Date de fin (DatePicker) *</label>
+                      <input type="date" id="locDateFin" class="input" required />
+                    </div>
+                  </div>
+
+                  <!-- Scénarios rapides de démonstration CSI -->
+                  <div class="preset-row">
+                    <span style="font-size:11.5px; color:var(--text-muted); font-weight:600">Tests rapides :</span>
+                    <button type="button" class="preset-chip" id="preset5j">5 jours (0% remise)</button>
+                    <button type="button" class="preset-chip" id="preset7j">7 jours exacts (0%)</button>
+                    <button type="button" class="preset-chip" id="preset10j">10 jours (-10% auto)</button>
+                    <button type="button" class="preset-chip danger" id="presetBadDate">Dates invalides (ERR-04)</button>
+                    <button type="button" class="preset-chip danger" id="presetLoue">Véhicule déjà loué (ERR-06)</button>
+                  </div>
+
+                  <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" style="flex:1">✓ Enregistrer la Location (Passer véhicule à « Loué »)</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Simulateur Devis Temps Réel -->
+            <div class="devis-panel">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
+                  <strong style="font-size:14.5px; color:var(--text-main)">Simulateur de Calcul Automatique</strong>
+                  <span class="badge-remise" id="devisRemiseBadge" style="display:none">Remise -10% (&gt; 7j)</span>
+                </div>
+
+                <div id="devisStatusBanner" class="devis-alert info" style="margin-bottom:10px">
+                  Sélectionnez un véhicule et des dates pour calculer le montant.
+                </div>
+
+                <div class="devis-row">
+                  <span style="color:var(--text-muted)">Véhicule sélectionné</span>
+                  <strong id="devisVehLabel">—</strong>
+                </div>
+                <div class="devis-row">
+                  <span style="color:var(--text-muted)">Tarif journalier</span>
+                  <strong id="devisPrixJour">—</strong>
+                </div>
+                <div class="devis-row">
+                  <span style="color:var(--text-muted)">Durée calculée (jours)</span>
+                  <strong id="devisJours">—</strong>
+                </div>
+                <div class="devis-row">
+                  <span style="color:var(--text-muted)">Montant brut (jours × prix/j)</span>
+                  <strong id="devisBrut">—</strong>
+                </div>
+                <div class="devis-row">
+                  <span style="color:var(--text-muted)">Remise longue durée (&gt; 7 jours)</span>
+                  <strong id="devisRemise" style="color:var(--success-dark)">0,00 DH (0%)</strong>
+                </div>
+              </div>
+
+              <div class="devis-total-box">
+                <div>
+                  <div class="devis-total-label">Montant Total Net</div>
+                  <div style="font-size:11px; color:#cbd5e1">Calculé par <code>LocationService.calculerDevis()</code></div>
+                </div>
+                <div class="devis-total-amount" id="devisTotal">0,00 DH</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Partie Basse : Tableau Suivi & Clôture des Locations -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <span class="card-title">Suivi et Clôture des Locations</span>
+                <span style="font-size:12px; color:var(--text-muted); margin-left:8px" id="locTableSummary"></span>
+              </div>
+              <div class="pill-tabs" id="locFilterTabs">
+                <button class="pill-tab active" data-filter="EN_COURS">En cours (<span id="tabCountEnCours">0</span>)</button>
+                <button class="pill-tab" data-filter="CLOTUREE">Clôturées (<span id="tabCountCloturee">0</span>)</button>
+                <button class="pill-tab" data-filter="ALL">Toutes (<span id="tabCountAll">0</span>)</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="fx-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Client</th>
+                    <th>Véhicule</th>
+                    <th>Période (Début → Fin)</th>
+                    <th>Durée</th>
+                    <th>Remise</th>
+                    <th>Montant Total</th>
+                    <th>Statut</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="locationsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barre de statut JavaFX -->
+        <div class="fx-statusbar">
+          <span><span class="status-dot"></span>Transaction JDBC atomique active (INSERT location + UPDATE vehicule.statut)</span>
+          <span>LocationController → LocationService → LocationDAO &amp; VehiculeDAO</span>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="app-state.js"></script>
+  <script>
+    initMockupChrome('locations');
+
+    const clientSelect = document.getElementById('locClient');
+    const vehiculeSelect = document.getElementById('locVehicule');
+    const comboOnlyDispo = document.getElementById('comboOnlyDispo');
+    const dateDebutInput = document.getElementById('locDateDebut');
+    const dateFinInput = document.getElementById('locDateFin');
+    const tbody = document.getElementById('locationsTableBody');
+
+    let currentFilter = 'EN_COURS';
+
+    // Dates par défaut (aujourd'hui -> +10 jours pour mettre en valeur le calcul + remise)
+    const today = todayISO();
+    dateDebutInput.value = today;
+    dateFinInput.value = addDaysISO(today, 10);
+
+    function populateCombos(preserveSelection = true) {
+      const prevClient = preserveSelection ? clientSelect.value : null;
+      const prevVeh = preserveSelection ? vehiculeSelect.value : null;
+
+      const clients = AppService.listerClients();
+      clientSelect.innerHTML = clients.map(c =>
+        `<option value="${c.id}">${c.nom} ${c.prenom} — CIN: ${c.cin} (${c.telephone})</option>`
+      ).join('');
+      if (prevClient && clients.some(c => String(c.id) === String(prevClient))) {
+        clientSelect.value = prevClient;
+      }
+
+      let vehicules = AppService.listerVehicules();
+      if (comboOnlyDispo.checked) {
+        vehicules = vehicules.filter(v => v.statut === 'DISPONIBLE');
+      }
+      vehiculeSelect.innerHTML = vehicules.map(v => {
+        const tag = v.statut === 'DISPONIBLE' ? '[DISPONIBLE]' : '[LOUÉ - BLOQUÉ]';
+        return `<option value="${v.id}">${tag} ${v.marque} ${v.modele} (${v.immatriculation}) — ${formatMoney(v.prixParJour)}/j</option>`;
+      }).join('');
+
+      if (prevVeh && vehicules.some(v => String(v.id) === String(prevVeh))) {
+        vehiculeSelect.value = prevVeh;
+      } else {
+        // Par défaut sélectionner le premier véhicule disponible
+        const firstDispo = vehicules.find(v => v.statut === 'DISPONIBLE');
+        if (firstDispo) vehiculeSelect.value = firstDispo.id;
+      }
+    }
+
+    function updateLiveDevis() {
+      const vehicules = AppService.listerVehicules();
+      const veh = vehicules.find(v => String(v.id) === String(vehiculeSelect.value));
+      const debut = dateDebutInput.value;
+      const fin = dateFinInput.value;
+
+      const banner = document.getElementById('devisStatusBanner');
+      const remiseBadge = document.getElementById('devisRemiseBadge');
+
+      document.getElementById('devisVehLabel').textContent = veh ? `${veh.marque} ${veh.modele} (${veh.immatriculation})` : '—';
+      document.getElementById('devisPrixJour').textContent = veh ? formatMoney(veh.prixParJour) : '—';
+
+      try {
+        const devis = AppService.calculerDevis(veh, debut, fin);
+        document.getElementById('devisJours').textContent = `${devis.nombreJours} jour(s)`;
+        document.getElementById('devisBrut').textContent = formatMoney(devis.montantBrut);
+        document.getElementById('devisRemise').textContent = devis.remiseAppliquee
+          ? `- ${formatMoney(devis.montantRemise)} (10%)`
+          : '0,00 DH (remise dès 8 jours)';
+        document.getElementById('devisTotal').textContent = formatMoney(devis.montantTotal);
+
+        remiseBadge.style.display = devis.remiseAppliquee ? 'inline-block' : 'none';
+
+        if (veh && veh.statut === 'LOUE') {
+          banner.className = 'devis-alert error';
+          banner.textContent = '⚠ Attention : ce véhicule est déjà LOUÉ. La validation déclenchera une BusinessException [ERR-06].';
+        } else if (devis.remiseAppliquee) {
+          banner.className = 'devis-alert success';
+          banner.textContent = `✓ Durée > 7 jours : remise automatique de 10% appliquée (-${formatMoney(devis.montantRemise)}).`;
+        } else {
+          banner.className = 'devis-alert info';
+          banner.textContent = '✓ Dates cohérentes et véhicule disponible. Prêt pour enregistrement.';
+        }
+      } catch (err) {
+        remiseBadge.style.display = 'none';
+        document.getElementById('devisJours').textContent = 'Invalide';
+        document.getElementById('devisBrut').textContent = '—';
+        document.getElementById('devisRemise').textContent = '—';
+        document.getElementById('devisTotal').textContent = '0,00 DH';
+        banner.className = 'devis-alert error';
+        banner.textContent = `⚠ ${err.message} [${err.codeErreur || 'ERR'}]`;
+      }
+    }
+
+    function renderLocations() {
+      const all = AppService.listerLocations();
+      const enCoursCount = all.filter(l => l.statut === 'EN_COURS').length;
+      const clotCount = all.filter(l => l.statut === 'CLOTUREE').length;
+
+      document.getElementById('tabCountEnCours').textContent = enCoursCount;
+      document.getElementById('tabCountCloturee').textContent = clotCount;
+      document.getElementById('tabCountAll').textContent = all.length;
+
+      const list = all.filter(l => currentFilter === 'ALL' ? true : l.statut === currentFilter);
+      document.getElementById('locTableSummary').textContent = `${list.length} contrat(s) affiché(s)`;
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="empty-state">Aucune location dans cette catégorie.</td></tr>`;
+        refreshKpiStrip();
+        return;
+      }
+
+      tbody.innerHTML = list.map(l => `
+        <tr>
+          <td class="mono">#${String(l.id).padStart(3, '0')}</td>
+          <td>
+            <strong>${l.client ? l.client.nom + ' ' + l.client.prenom : '—'}</strong>
+            <div style="font-size:11.5px; color:var(--text-muted)">${l.client ? l.client.cin : ''}</div>
+          </td>
+          <td>
+            <strong>${l.vehicule ? l.vehicule.marque + ' ' + l.vehicule.modele : '—'}</strong>
+            <div class="mono" style="font-size:11px; color:var(--text-muted)">${l.vehicule ? l.vehicule.immatriculation : ''}</div>
+          </td>
+          <td>
+            <span class="mono">${l.dateDebut}</span> → <span class="mono">${l.dateFin}</span>
+            ${l.dateClotureReelle ? `<div style="font-size:11px; color:var(--success-dark)">Clôturée le ${l.dateClotureReelle}</div>` : ''}
+          </td>
+          <td><strong>${l.nombreJours} j</strong></td>
+          <td>
+            ${l.tauxRemise > 0
+              ? `<span class="badge-remise">-10% (-${formatMoney(l.montantRemise)})</span>`
+              : `<span style="color:var(--text-light); font-size:12px">Aucune</span>`
+            }
+          </td>
+          <td class="price-cell">${formatMoney(l.montantTotal)}</td>
+          <td>
+            <span class="badge ${l.statut === 'EN_COURS' ? 'badge-encours' : 'badge-cloturee'}">
+              ${l.statut === 'EN_COURS' ? 'EN COURS' : 'CLÔTURÉE'}
+            </span>
+          </td>
+          <td class="actions-cell">
+            <a href="location-detail.html?id=${l.id}" class="btn btn-outline btn-sm">Détails</a>
+            ${l.statut === 'EN_COURS'
+              ? `<button class="btn btn-success btn-sm" onclick="demanderCloture(${l.id})">Clôturer</button>`
+              : `<button class="btn btn-outline btn-sm" onclick="testerDoubleCloture(${l.id})" title="Cliquer pour tester BusinessException ERR-07">Archivée</button>`
+            }
+          </td>
+        </tr>
+      `).join('');
+
+      refreshKpiStrip();
+    }
+
+    window.demanderCloture = function(id) {
+      const loc = AppService.listerLocations().find(l => l.id === id);
+      if (!loc) return;
+      showFxConfirm({
+        title: 'Clôture de Location — Confirmation',
+        header: `Clôturer le contrat #${String(loc.id).padStart(3, '0')} ?`,
+        message: `Le véhicule ${loc.vehicule.marque} ${loc.vehicule.modele} (${loc.vehicule.immatriculation}) reviendra automatiquement au statut « DISPONIBLE » dans le catalogue.`,
+        confirmLabel: 'Confirmer la clôture',
+        onConfirm: () => {
+          try {
+            const closed = AppService.cloturerLocation(id);
+            populateCombos(true);
+            updateLiveDevis();
+            renderLocations();
+            showFxAlert({
+              type: 'success',
+              header: 'Location clôturée avec succès',
+              message: `Le contrat #${String(closed.id).padStart(3, '0')} est désormais CLÔTURÉ et le véhicule ${closed.vehicule.marque} ${closed.vehicule.modele} est de retour au statut DISPONIBLE.`
+            });
+          } catch (err) {
+            showFxAlert({
+              type: 'warning',
+              header: 'Erreur LocationService',
+              message: err.message,
+              code: err.codeErreur || 'ERR-07'
+            });
+          }
+        }
+      });
+    };
+
+    window.testerDoubleCloture = function(id) {
+      try {
+        AppService.cloturerLocation(id);
+      } catch (err) {
+        showFxAlert({
+          type: 'warning',
+          header: 'Clôture refusée par LocationService',
+          message: err.message,
+          code: err.codeErreur || 'ERR-07'
+        });
+      }
+    };
+
+    document.getElementById('locationForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      try {
+        const created = AppService.creerLocation(
+          clientSelect.value,
+          vehiculeSelect.value,
+          dateDebutInput.value,
+          dateFinInput.value
+        );
+        populateCombos(false);
+        updateLiveDevis();
+        currentFilter = 'EN_COURS';
+        document.querySelectorAll('.pill-tab').forEach(b => b.classList.toggle('active', b.dataset.filter === 'EN_COURS'));
+        renderLocations();
+        showFxAlert({
+          type: 'success',
+          header: `Location #${String(created.id).padStart(3, '0')} enregistrée`,
+          message: `${created.vehicule.marque} ${created.vehicule.modele} est passé automatiquement à « LOUÉ ». Montant total calculé : ${formatMoney(created.montantTotal)}${created.tauxRemise > 0 ? ' (remise -10% incluse)' : ''}.`
+        });
+      } catch (err) {
+        showFxAlert({
+          type: 'warning',
+          header: 'Création bloquée par LocationService',
+          message: err.message,
+          code: err.codeErreur || 'ERR-00'
+        });
+      }
+    });
+
+    // Presets de démonstration rapide
+    document.getElementById('preset5j').addEventListener('click', () => {
+      dateDebutInput.value = today;
+      dateFinInput.value = addDaysISO(today, 5);
+      updateLiveDevis();
+    });
+    document.getElementById('preset7j').addEventListener('click', () => {
+      dateDebutInput.value = today;
+      dateFinInput.value = addDaysISO(today, 7);
+      updateLiveDevis();
+    });
+    document.getElementById('preset10j').addEventListener('click', () => {
+      dateDebutInput.value = today;
+      dateFinInput.value = addDaysISO(today, 10);
+      updateLiveDevis();
+    });
+    document.getElementById('presetBadDate').addEventListener('click', () => {
+      dateDebutInput.value = addDaysISO(today, 5);
+      dateFinInput.value = addDaysISO(today, 2);
+      updateLiveDevis();
+    });
+    document.getElementById('presetLoue').addEventListener('click', () => {
+      comboOnlyDispo.checked = false;
+      populateCombos(false);
+      const loue = AppService.listerVehicules().find(v => v.statut === 'LOUE');
+      if (loue) vehiculeSelect.value = loue.id;
+      dateDebutInput.value = today;
+      dateFinInput.value = addDaysISO(today, 4);
+      updateLiveDevis();
+    });
+
+    // Onglets de filtre du tableau locations
+    document.querySelectorAll('.pill-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.pill-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderLocations();
+      });
+    });
+
+    comboOnlyDispo.addEventListener('change', () => { populateCombos(true); updateLiveDevis(); });
+    vehiculeSelect.addEventListener('change', updateLiveDevis);
+    dateDebutInput.addEventListener('change', updateLiveDevis);
+    dateFinInput.addEventListener('change', updateLiveDevis);
+
+    // Lecture éventuelle des paramètres URL (?vehiculeId=... ou ?clientId=...)
+    populateCombos(false);
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('vehiculeId')) vehiculeSelect.value = params.get('vehiculeId');
+    if (params.get('clientId')) clientSelect.value = params.get('clientId');
+
+    updateLiveDevis();
+    renderLocations();
+  </script>
+</body>
+</html>

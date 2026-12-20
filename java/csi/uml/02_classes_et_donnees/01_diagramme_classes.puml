@@ -1,0 +1,157 @@
+@startuml 01_diagramme_classes
+title Diagramme de Classes UML - Gestion de Location de Voitures (3 Entités + Services + BusinessException)
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A8A
+  HeaderBackgroundColor #EFF6FF
+  ArrowColor #334155
+  FontSize 11
+}
+skinparam enum {
+  BackgroundColor #FEFCE8
+  BorderColor #A16207
+}
+
+package "model (Domaine - 3 Tables)" {
+
+  enum StatutVehicule {
+    DISPONIBLE
+    LOUE
+  }
+
+  enum StatutLocation {
+    EN_COURS
+    CLOTUREE
+  }
+
+  class Vehicule {
+    - id : Long
+    - immatriculation : String {unique}
+    - marque : String
+    - modele : String
+    - annee : int
+    - categorie : String
+    - carburant : String
+    - prixParJour : BigDecimal
+    - statut : StatutVehicule
+    --
+    + estDisponible() : boolean
+    + marquerLoue() : void
+    + marquerDisponible() : void
+    + toString() : String
+  }
+
+  class Client {
+    - id : Long
+    - cin : String {unique}
+    - nom : String
+    - prenom : String
+    - telephone : String
+    - email : String
+    - numeroPermis : String {unique}
+    - dateInscription : LocalDate
+    --
+    + getNomComplet() : String
+    + toString() : String
+  }
+
+  class Location {
+    - id : Long
+    - dateDebut : LocalDate
+    - dateFin : LocalDate
+    - dateClotureReelle : LocalDate
+    - nombreJours : long
+    - prixParJourApplique : BigDecimal
+    - tauxRemise : BigDecimal
+    - montantBrut : BigDecimal
+    - montantRemise : BigDecimal
+    - montantTotal : BigDecimal
+    - statut : StatutLocation
+    --
+    + estEnCours() : boolean
+    + cloturer(dateCloture : LocalDate) : void
+  }
+
+  class DevisLocation <<DTO>> {
+    - nombreJours : long
+    - prixParJour : BigDecimal
+    - tauxRemise : BigDecimal
+    - montantBrut : BigDecimal
+    - montantRemise : BigDecimal
+    - montantTotal : BigDecimal
+    - remiseAppliquee : boolean
+  }
+}
+
+package "exception" {
+  class BusinessException <<Exception>> #FEF2F2 {
+    - codeErreur : String
+    --
+    + BusinessException(message : String)
+    + BusinessException(codeErreur : String, message : String)
+    + getCodeErreur() : String
+  }
+}
+
+package "service (Logique Métier)" {
+  class VehiculeService {
+    + listerTous() : List<Vehicule>
+    + listerDisponibles() : List<Vehicule>
+    + ajouterVehicule(v : Vehicule) : Vehicule
+    + modifierVehicule(v : Vehicule) : Vehicule
+    + supprimerVehicule(id : Long) : void
+  }
+
+  class ClientService {
+    + listerTous() : List<Client>
+    + rechercher(motCle : String) : List<Client>
+    + ajouterClient(c : Client) : Client
+    + modifierClient(c : Client) : Client
+    + supprimerClient(id : Long) : void
+  }
+
+  class LocationService {
+    + {static} SEUIL_REMISE_JOURS : int = 7
+    + {static} TAUX_REMISE : BigDecimal = 0.10
+    --
+    + calculerDevis(v : Vehicule, debut : LocalDate, fin : LocalDate) : DevisLocation
+    + creerLocation(clientId : Long, vehiculeId : Long, debut : LocalDate, fin : LocalDate) : Location
+    + cloturerLocation(locationId : Long) : Location
+    + listerToutes() : List<Location>
+    + listerEnCours() : List<Location>
+  }
+}
+
+' Associations du domaine (3 tables)
+Client "1" -- "0..*" Location : effectue >
+Vehicule "1" -- "0..*" Location : concerne >
+
+Vehicule --> StatutVehicule : statut
+Location --> StatutLocation : statut
+
+' Dépendances Services -> Modèles & BusinessException
+VehiculeService ..> Vehicule : gère
+VehiculeService ..> BusinessException : <<throws>>
+
+ClientService ..> Client : gère
+ClientService ..> BusinessException : <<throws>>
+
+LocationService ..> Location : crée / clôture
+LocationService ..> Vehicule : met à jour statut
+LocationService ..> Client : vérifie
+LocationService ..> DevisLocation : calcule
+LocationService ..> BusinessException : <<throws>>
+
+note right of LocationService
+  Règles métier garanties :
+  1. dateFin > dateDebut (sinon BusinessException)
+  2. vehicule.statut == DISPONIBLE (sinon blocage)
+  3. Remise auto 10% si nombreJours > 7
+  4. Transaction atomique : Location + Statut Vehicule
+end note
+
+@enduml

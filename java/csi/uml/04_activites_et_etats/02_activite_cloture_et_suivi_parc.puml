@@ -1,0 +1,56 @@
+@startuml 02_activite_cloture_et_suivi_parc
+title Diagramme d'Activité - Suivi Temps Réel du Parc et Clôture d'une Location
+
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A8A
+  ArrowColor #334155
+  DiamondBackgroundColor #FEFCE8
+  DiamondBorderColor #A16207
+  FontSize 11
+}
+
+|Agent d'Agence|
+start
+:Consulter les indicateurs temps réel\n(Disponibles / Loués / En cours);
+
+if (Action souhaitée ?) then (Consulter parc disponible)
+  :Ouvrir "Catalogue des Véhicules";
+  :Activer filtre "Disponibles uniquement";
+  |Interface JavaFX|
+  :Filtrer ObservableList sur\nstatut == DISPONIBLE;
+  :Afficher uniquement les véhicules prêts à louer;
+  stop
+else (Clôturer une location au retour)
+  |Agent d'Agence|
+  :Ouvrir "Locations" -> filtre "En cours";
+  :Sélectionner la location du client\net cliquer "Clôturer";
+  |Interface JavaFX|
+  :Demander confirmation à l'agent;
+  if (Confirmé ?) then (Non)
+    stop
+  else (Oui)
+    |LocationService (Métier)|
+    :Charger la location depuis la BDD;
+    if (location.statut == EN_COURS ?) then (Non)
+      :Lever BusinessException\n("Location déjà clôturée");
+      |Interface JavaFX|
+      #FEF2F2:Afficher alerte BusinessException;
+      stop
+    else (Oui)
+      |DAO / Base SQL|
+      :Démarrer transaction SQL;
+      :UPDATE location SET statut = 'CLOTUREE',\ndate_cloture_reelle = TODAY;
+      :UPDATE vehicule SET statut = 'DISPONIBLE';
+      #F0FDF4:COMMIT transaction;
+      |Interface JavaFX|
+      :Rafraîchir tableau Locations & Catalogue;
+      :Mettre à jour compteurs (+1 Disponible, -1 Loué);
+      #F0FDF4:Afficher confirmation de clôture;
+      stop
+    endif
+  endif
+endif
+
+@enduml

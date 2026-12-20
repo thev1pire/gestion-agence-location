@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="580" viewBox="0 0 1140 580">
+  <defs>
+    <style>
+      .outer-frame { fill: #ffffff; stroke: #2c4770; stroke-width: 2; }
+      .panel { fill: #fafafa; stroke: #8c96a4; stroke-width: 1.4; rx: 8; ry: 8; }
+      .inner-card { fill: #ffffff; stroke: #eceff3; stroke-width: 1; rx: 6; ry: 6; }
+      .title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #2d3138; text-anchor: middle; letter-spacing: 0.4px; }
+      .label { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 500; fill: #374151; }
+      .th { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12.5px; font-weight: 600; fill: #4b5563; }
+      .td { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; fill: #2d3138; }
+      .muted { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #6b7280; }
+      .input { fill: #ffffff; stroke: #9ca3af; stroke-width: 1.2; rx: 6; ry: 6; }
+      .btn { fill: #f9fafb; stroke: #9ca3af; stroke-width: 1.2; rx: 6; ry: 6; }
+      .btn-text { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 500; fill: #1f2937; text-anchor: middle; }
+      .btn-sm { fill: #ffffff; stroke: #9ca3af; stroke-width: 1.1; rx: 5; ry: 5; }
+      .btn-sm-text { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; fill: #374151; text-anchor: middle; }
+      .page-box { fill: #ffffff; stroke: #9ca3af; stroke-width: 1.1; rx: 5; ry: 5; }
+      .page-box-active { fill: #f3f4f6; stroke: #4b5563; stroke-width: 1.3; rx: 5; ry: 5; }
+      .row-line { stroke: #f1f3f5; stroke-width: 1; }
+      .pill { fill: #f3f4f6; stroke: #9ca3af; stroke-width: 1; rx: 10; ry: 10; }
+      .pill-text { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #374151; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <!-- Cadre bleu extérieur -->
+  <rect x="6" y="6" width="1128" height="568" class="outer-frame"/>
+
+  <!-- ==================== PANNEAU 1 : CATALOGUE VÉHICULES ==================== -->
+  <rect x="24" y="24" width="346" height="532" class="panel"/>
+  <text x="197" y="72" class="title">CATALOGUE VÉHICULES</text>
+
+  <!-- Barre Search + Add -->
+  <rect x="42" y="102" width="184" height="38" class="input"/>
+  <circle cx="60" cy="120" r="6" fill="none" stroke="#4b5563" stroke-width="1.6"/>
+  <line x1="65" y1="125" x2="70" y2="130" stroke="#4b5563" stroke-width="1.6"/>
+  <text x="78" y="126" class="muted">Rechercher...</text>
+
+  <rect x="236" y="102" width="116" height="38" class="btn"/>
+  <text x="294" y="126" class="btn-text">Add Véhicule</text>
+
+  <!-- Filtre Disponibles Uniquement -->
+  <rect x="44" y="152" width="16" height="16" fill="#ffffff" stroke="#4b5563" stroke-width="1.3" rx="3"/>
+  <polyline points="47,160 51,164 57,156" fill="none" stroke="#1f2937" stroke-width="1.8"/>
+  <text x="68" y="165" class="muted">Disponibles uniquement</text>
+
+  <!-- Tableau -->
+  <rect x="38" y="182" width="318" height="248" class="inner-card"/>
+  <text x="48" y="208" class="th">Immat.</text>
+  <text x="116" y="208" class="th">Modèle</text>
+  <text x="196" y="208" class="th">Statut</text>
+  <text x="290" y="208" class="th">Actions</text>
+  <line x1="44" y1="218" x2="348" y2="218" class="row-line"/>
+
+  <!-- Ligne 1 -->
+  <text x="48" y="252" class="td">12345-A</text>
+  <text x="116" y="252" class="td">Logan</text>
+  <rect x="192" y="236" width="76" height="22" class="pill"/>
+  <text x="230" y="251" class="pill-text">Disponible</text>
+  <rect x="288" y="234" width="54" height="26" class="btn-sm"/>
+  <text x="315" y="251" class="btn-sm-text">View</text>
+  <line x1="44" y1="272" x2="348" y2="272" class="row-line"/>
+
+  <!-- Ligne 2 -->
+  <text x="48" y="306" class="td">67890-B</text>
+  <text x="116" y="306" class="td">Clio 5</text>
+  <rect x="192" y="290" width="76" height="22" class="pill"/>
+  <text x="230" y="305" class="pill-text">Loué</text>
+  <rect x="288" y="288" width="54" height="26" class="btn-sm"/>
+  <text x="315" y="305" class="btn-sm-text">View</text>
+  <line x1="44" y1="326" x2="348" y2="326" class="row-line"/>
+
+  <!-- Ligne 3 -->
+  <text x="48" y="360" class="td">11223-D</text>
+  <text x="116" y="360" class="td">2008</text>
+  <rect x="192" y="344" width="76" height="22" class="pill"/>
+  <text x="230" y="359" class="pill-text">Disponible</text>
+  <rect x="288" y="342" width="54" height="26" class="btn-sm"/>
+  <text x="315" y="359" class="btn-sm-text">View</text>
+
+  <!-- Pagination < [1] [2] [3] > -->
+  <text x="116" y="486" class="label">&lt;</text>
+  <rect x="138" y="466" width="32" height="30" class="page-box-active"/>
+  <text x="154" y="486" class="btn-sm-text">1</text>
+  <rect x="180" y="466" width="32" height="30" class="page-box"/>
+  <text x="196" y="486" class="btn-sm-text">2</text>
+  <rect x="222" y="466" width="32" height="30" class="page-box"/>
+  <text x="238" y="486" class="btn-sm-text">3</text>
+  <text x="268" y="486" class="label">&gt;</text>
+
+  <!-- ==================== PANNEAU 2 : AJOUTER VÉHICULE ==================== -->
+  <rect x="397" y="24" width="346" height="532" class="panel"/>
+  <text x="570" y="72" class="title">AJOUTER VÉHICULE</text>
+
+  <rect x="421" y="102" width="298" height="422" class="inner-card"/>
+
+  <text x="441" y="138" class="label">Immatriculation</text>
+  <rect x="441" y="148" width="258" height="34" class="input"/>
+
+  <text x="441" y="206" class="label">Marque</text>
+  <rect x="441" y="216" width="258" height="34" class="input"/>
+
+  <text x="441" y="274" class="label">Modèle</text>
+  <rect x="441" y="284" width="258" height="34" class="input"/>
+
+  <text x="441" y="342" class="label">Catégorie</text>
+  <rect x="441" y="352" width="258" height="34" class="input"/>
+  <polyline points="680,366 685,372 690,366" fill="none" stroke="#4b5563" stroke-width="1.6"/>
+
+  <text x="441" y="410" class="label">Prix / Jour (DH)</text>
+  <rect x="441" y="420" width="258" height="34" class="input"/>
+
+  <rect x="441" y="472" width="122" height="38" class="btn"/>
+  <text x="502" y="496" class="btn-text">Save</text>
+
+  <rect x="577" y="472" width="122" height="38" class="btn"/>
+  <text x="638" y="496" class="btn-text">Cancel</text>
+
+  <!-- ==================== PANNEAU 3 : DÉTAILS VÉHICULE ==================== -->
+  <rect x="770" y="24" width="346" height="532" class="panel"/>
+  <text x="943" y="72" class="title">DÉTAILS VÉHICULE</text>
+
+  <rect x="794" y="102" width="298" height="422" class="inner-card"/>
+
+  <text x="814" y="140" class="label">ID</text>
+  <text x="902" y="140" class="label">001</text>
+  <rect x="988" y="122" width="84" height="24" class="pill"/>
+  <text x="1030" y="138" class="pill-text">DISPONIBLE</text>
+
+  <text x="814" y="190" class="label">Immat.</text>
+  <rect x="902" y="170" width="170" height="32" class="input"/>
+
+  <text x="814" y="242" class="label">Marque</text>
+  <rect x="902" y="222" width="170" height="32" class="input"/>
+
+  <text x="814" y="294" class="label">Modèle</text>
+  <rect x="902" y="274" width="170" height="32" class="input"/>
+
+  <text x="814" y="346" class="label">Prix/Jour</text>
+  <rect x="902" y="326" width="170" height="32" class="input"/>
+
+  <text x="814" y="398" class="label">Catégorie</text>
+  <rect x="902" y="378" width="170" height="32" class="input"/>
+  <polyline points="1054,391 1059,397 1064,391" fill="none" stroke="#4b5563" stroke-width="1.6"/>
+
+  <text x="943" y="446" class="muted" text-anchor="middle">Suppression bloquée si statut = LOUE</text>
+
+  <rect x="814" y="472" width="122" height="38" class="btn"/>
+  <text x="875" y="496" class="btn-text">Update</text>
+
+  <rect x="950" y="472" width="122" height="38" class="btn"/>
+  <text x="1011" y="496" class="btn-text">Delete</text>
+</svg>
