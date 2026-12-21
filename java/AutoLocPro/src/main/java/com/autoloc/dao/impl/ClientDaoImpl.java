@@ -6,14 +6,19 @@ import com.autoloc.utils.DBConnection;
 
 import java.sql.*;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 /**
  * Étape 1.4 : Implémentation JDBC de ClientDao (PreparedStatement + try-with-resources).
  */
 public class ClientDaoImpl implements ClientDao {
+
+    /** Caractère d'échappement des jokers LIKE ('%' et '_') dans la recherche. */
+    private static final char ECHAPPEMENT_LIKE = '!';
 
     @Override
     public Client save(Client c) throws SQLException {
@@ -45,7 +50,7 @@ public class ClientDaoImpl implements ClientDao {
     public void update(Client c) throws SQLException {
         String sql = """
                 UPDATE client
-                SET cin = ?, nom = ?, prenom = ?, telephone = ?, email = ?, numero_permis = ?
+                SET cin = ?, nom = ?, prenom = ?, telephone = ?, email = ?, numero_permis = ?, date_inscription = ?
                 WHERE id = ?
                 """;
         try (Connection conn = DBConnection.getConnection();
@@ -56,7 +61,8 @@ public class ClientDaoImpl implements ClientDao {
             ps.setString(4, c.getTelephone());
             ps.setString(5, c.getEmail());
             ps.setString(6, c.getNumeroPermis());
-            ps.setLong(7, c.getId());
+            ps.setString(7, c.getDateInscription().toString());
+            ps.setLong(8, c.getId());
             ps.executeUpdate();
         }
     }
@@ -104,10 +110,13 @@ public class ClientDaoImpl implements ClientDao {
     public List<Client> search(String motCle) throws SQLException {
         String sql = """
                 SELECT * FROM client
-                WHERE LOWER(nom) LIKE ? OR LOWER(prenom) LIKE ? OR LOWER(cin) LIKE ? OR telephone LIKE ?
+                WHERE LOWER(nom) LIKE ? ESCAPE '!'
+                   OR LOWER(prenom) LIKE ? ESCAPE '!'
+                   OR LOWER(cin) LIKE ? ESCAPE '!'
+                   OR LOWER(telephone) LIKE ? ESCAPE '!'
                 ORDER BY nom, prenom
                 """;
-        String pattern = "%" + motCle.toLowerCase() + "%";
+        String pattern = "%" + echapperLike(motCle) + "%";
         List<Client> list = new ArrayList<>();
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -142,6 +151,22 @@ public class ClientDaoImpl implements ClientDao {
         }
     }
 
+    /**
+     * Prépare un mot-clé pour LIKE : minuscules, suppression des espaces de bord
+     * et neutralisation des jokers SQL '%' et '_' (un mot-clé est une sous-chaîne littérale).
+     */
+    private static String echapperLike(String motCle) {
+        String needle = motCle == null ? "" : motCle.trim().toLowerCase(Locale.ROOT);
+        StringBuilder sb = new StringBuilder(needle.length());
+        for (char c : needle.toCharArray()) {
+            if (c == ECHAPPEMENT_LIKE || c == '%' || c == '_') {
+                sb.append(ECHAPPEMENT_LIKE);
+            }
+            sb.append(c);
+        }
+        return sb.toString();
+    }
+
     private Client mapRow(ResultSet rs) throws SQLException {
         Client c = new Client();
         c.setId(rs.getLong("id"));
@@ -151,8 +176,24 @@ public class ClientDaoImpl implements ClientDao {
         c.setTelephone(rs.getString("telephone"));
         c.setEmail(rs.getString("email"));
         c.setNumeroPermis(rs.getString("numero_permis"));
-        String di = rs.getString("date_inscription");
-        c.setDateInscription(di != null && di.length() >= 10 ? LocalDate.parse(di.substring(0, 10)) : LocalDate.now());
+        c.setDateInscription(lireDateObligatoire(rs, "date_inscription"));
         return c;
+    }
+
+    /**
+     * Convertit une colonne DATE (TEXT 'YYYY-MM-DD' en SQLite, DATE en MySQL) en LocalDate.
+     * Lève SQLException plutôt que d'inventer une date si la valeur est absente ou corrompue.
+     */
+    private static LocalDate lireDateObligatoire(ResultSet rs, String colonne) throws SQLException {
+        String valeur = rs.getString(colonne);
+        if (valeur == null || valeur.isBlank()) {
+            throw new SQLException("Valeur DATE absente dans la colonne " + colonne);
+        }
+        String texte = valeur.length() >= 10 ? valeur.substring(0, 10) : valeur;
+        try {
+            return LocalDate.parse(texte);
+        } catch (DateTimeParseException e) {
+            throw new SQLException("Valeur DATE invalide dans la colonne " + colonne + " : " + valeur, e);
+        }
     }
 }

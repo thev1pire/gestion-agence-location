@@ -7,12 +7,17 @@ import com.autoloc.utils.DBConnection;
 import java.math.BigDecimal;
 import java.sql.*;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 /**
  * Étape 1.4 : Implémentation JDBC de LocationDao (supporte les transactions partagées).
+ *
+ * Les méthodes {@link #save(Connection, Location)} et
+ * {@link #cloturer(Connection, Long, LocalDate)} utilisent la connexion fournie par le
+ * Service sans la fermer ni la valider : le commit/rollback appartient au Service.
  */
 public class LocationDaoImpl implements LocationDao {
 
@@ -75,16 +80,32 @@ public class LocationDaoImpl implements LocationDao {
 
     @Override
     public void update(Location l) throws SQLException {
-        String sql = "UPDATE location SET statut = ?, date_cloture_reelle = ? WHERE id = ?";
+        String sql = """
+                UPDATE location
+                SET vehicule_id = ?, client_id = ?, date_debut = ?, date_fin = ?, date_cloture_reelle = ?,
+                    nombre_jours = ?, prix_par_jour_applique = ?, taux_remise = ?, montant_brut = ?,
+                    montant_remise = ?, montant_total = ?, statut = ?
+                WHERE id = ?
+                """;
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, l.getStatut().name());
+            ps.setLong(1, l.getVehicule().getId());
+            ps.setLong(2, l.getClient().getId());
+            ps.setString(3, l.getDateDebut().toString());
+            ps.setString(4, l.getDateFin().toString());
             if (l.getDateClotureReelle() != null) {
-                ps.setString(2, l.getDateClotureReelle().toString());
+                ps.setString(5, l.getDateClotureReelle().toString());
             } else {
-                ps.setNull(2, Types.VARCHAR);
+                ps.setNull(5, Types.DATE);
             }
-            ps.setLong(3, l.getId());
+            ps.setLong(6, l.getNombreJours());
+            ps.setBigDecimal(7, l.getPrixParJourApplique());
+            ps.setBigDecimal(8, l.getTauxRemise());
+            ps.setBigDecimal(9, l.getMontantBrut());
+            ps.setBigDecimal(10, l.getMontantRemise());
+            ps.setBigDecimal(11, l.getMontantTotal());
+            ps.setString(12, l.getStatut().name());
+            ps.setLong(13, l.getId());
             ps.executeUpdate();
         }
     }
@@ -188,19 +209,15 @@ public class LocationDaoImpl implements LocationDao {
         c.setTelephone(rs.getString("telephone"));
         c.setEmail(rs.getString("email"));
         c.setNumeroPermis(rs.getString("numero_permis"));
-        String di = rs.getString("date_inscription");
-        c.setDateInscription(di != null && di.length() >= 10 ? LocalDate.parse(di.substring(0, 10)) : LocalDate.now());
+        c.setDateInscription(lireDateObligatoire(rs, "date_inscription"));
 
         Location l = new Location();
         l.setId(rs.getLong("id"));
         l.setVehicule(v);
         l.setClient(c);
-        l.setDateDebut(LocalDate.parse(rs.getString("date_debut").substring(0, 10)));
-        l.setDateFin(LocalDate.parse(rs.getString("date_fin").substring(0, 10)));
-        String dc = rs.getString("date_cloture_reelle");
-        if (dc != null && dc.length() >= 10) {
-            l.setDateClotureReelle(LocalDate.parse(dc.substring(0, 10)));
-        }
+        l.setDateDebut(lireDateObligatoire(rs, "date_debut"));
+        l.setDateFin(lireDateObligatoire(rs, "date_fin"));
+        l.setDateClotureReelle(lireDateFacultative(rs, "date_cloture_reelle"));
         l.setNombreJours(rs.getLong("nombre_jours"));
         l.setPrixParJourApplique(new BigDecimal(rs.getString("prix_par_jour_applique")));
         l.setTauxRemise(new BigDecimal(rs.getString("taux_remise")));
@@ -209,5 +226,37 @@ public class LocationDaoImpl implements LocationDao {
         l.setMontantTotal(new BigDecimal(rs.getString("montant_total")));
         l.setStatut(StatutLocation.valueOf(rs.getString("statut")));
         return l;
+    }
+
+    /**
+     * Convertit une colonne DATE obligatoire en LocalDate.
+     * Lève SQLException plutôt que d'inventer une date si la valeur est absente ou corrompue.
+     */
+    private static LocalDate lireDateObligatoire(ResultSet rs, String colonne) throws SQLException {
+        String valeur = rs.getString(colonne);
+        if (valeur == null || valeur.isBlank()) {
+            throw new SQLException("Valeur DATE absente dans la colonne " + colonne);
+        }
+        return parserDate(valeur, colonne);
+    }
+
+    /**
+     * Convertit une colonne DATE nullable (ex. date_cloture_reelle) en LocalDate ou null.
+     */
+    private static LocalDate lireDateFacultative(ResultSet rs, String colonne) throws SQLException {
+        String valeur = rs.getString(colonne);
+        if (valeur == null || valeur.isBlank()) {
+            return null;
+        }
+        return parserDate(valeur, colonne);
+    }
+
+    private static LocalDate parserDate(String valeur, String colonne) throws SQLException {
+        String texte = valeur.length() >= 10 ? valeur.substring(0, 10) : valeur;
+        try {
+            return LocalDate.parse(texte);
+        } catch (DateTimeParseException e) {
+            throw new SQLException("Valeur DATE invalide dans la colonne " + colonne + " : " + valeur, e);
+        }
     }
 }

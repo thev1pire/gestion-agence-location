@@ -50,6 +50,9 @@ public final class DBConnection {
         if (isSqlite()) {
             try (Statement st = conn.createStatement()) {
                 st.execute("PRAGMA foreign_keys = ON;");
+            } catch (SQLException e) {
+                conn.close();
+                throw e;
             }
         }
         return conn;

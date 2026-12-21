@@ -13,6 +13,9 @@ import java.util.Optional;
 
 /**
  * Étape 1.4 : Implémentation JDBC de VehiculeDao (PreparedStatement + try-with-resources).
+ *
+ * Chaque méthode ouvre sa propre connexion, sauf {@link #updateStatut(Connection, Long, StatutVehicule)}
+ * qui utilise la connexion transactionnelle fournie par le Service sans la fermer.
  */
 public class VehiculeDaoImpl implements VehiculeDao {
 
@@ -48,7 +51,7 @@ public class VehiculeDaoImpl implements VehiculeDao {
         String sql = """
                 UPDATE vehicule
                 SET immatriculation = ?, marque = ?, modele = ?, annee = ?,
-                    categorie = ?, carburant = ?, prix_par_jour = ?
+                    categorie = ?, carburant = ?, prix_par_jour = ?, statut = ?
                 WHERE id = ?
                 """;
         try (Connection conn = DBConnection.getConnection();
@@ -60,7 +63,8 @@ public class VehiculeDaoImpl implements VehiculeDao {
             ps.setString(5, v.getCategorie());
             ps.setString(6, v.getCarburant());
             ps.setBigDecimal(7, v.getPrixParJour());
-            ps.setLong(8, v.getId());
+            ps.setString(8, v.getStatut().name());
+            ps.setLong(9, v.getId());
             ps.executeUpdate();
         }
     }
