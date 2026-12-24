@@ -65,8 +65,9 @@ public class LocationServiceImpl implements LocationService {
         BigDecimal tauxRemise = jours > SEUIL_REMISE_JOURS ? TAUX_REMISE_LONGUE_DUREE : BigDecimal.ZERO.setScale(2);
         BigDecimal remise = brut.multiply(tauxRemise).setScale(2, RoundingMode.HALF_UP);
         BigDecimal total = brut.subtract(remise).setScale(2, RoundingMode.HALF_UP);
+        boolean remiseApp = total.compareTo(BigDecimal.ZERO) > 0;
+        return new DevisLocation(jours, prixJour, tauxRemise, brut, remise, total, remiseApp );
 
-        return new DevisLocation(jours, prixJour, tauxRemise, brut, remise, total);
     }
 
     @Override
