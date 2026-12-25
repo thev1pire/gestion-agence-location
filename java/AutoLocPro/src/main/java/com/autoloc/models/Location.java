@@ -2,7 +2,6 @@ package com.autoloc.models;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -11,8 +10,6 @@ import java.time.LocalDate;
  *  Entité métier représentant la table `location`.
  */
 @Data
-
-@NoArgsConstructor
 @AllArgsConstructor
 public class Location {
 
@@ -30,5 +27,11 @@ public class Location {
     private BigDecimal montantTotal;
     private StatutLocation statut;
 
+    public Location() {
+        this.statut = StatutLocation.EN_COURS;
+    }
 
+    public boolean estEnCours() {
+        return this.statut == StatutLocation.EN_COURS;
+    }
 }

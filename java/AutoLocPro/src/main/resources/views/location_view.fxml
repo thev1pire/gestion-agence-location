@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.autoloc.controllers.LocationController">
+
+    <left>
+        <VBox styleClass="sidebar" prefWidth="230">
+            <Label text="AutoLoc Pro" styleClass="brand-title"/>
+            <Label text="Agence Locale • JavaFX 21" styleClass="brand-subtitle"/>
+            <Separator opacity="0.2">
+                <VBox.margin><Insets top="10" bottom="10"/></VBox.margin>
+            </Separator>
+            <Button text="🏠  Accueil / Dashboard" maxWidth="Infinity" styleClass="nav-button" onAction="#goToHome"/>
+            <Button text="🚗  Catalogue Véhicules" maxWidth="Infinity" styleClass="nav-button" onAction="#goToVehicules"/>
+            <Button text="👤  Gestion Clients" maxWidth="Infinity" styleClass="nav-button" onAction="#goToClients"/>
+            <Button text="📋  Locations &amp; Clôture" maxWidth="Infinity" styleClass="nav-button-active" onAction="#goToLocations"/>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox spacing="14">
+            <padding><Insets top="18" right="22" bottom="18" left="22"/></padding>
+
+            <VBox>
+                <Label text="Création &amp; Clôture de Location" styleClass="page-title"/>
+                <Label text="Calcul automatique du prix avec remise -10 % si durée &gt; 7 jours, contrôle des dates et libération automatique" styleClass="page-subtitle"/>
+            </VBox>
+
+            <!-- Partie Haute : Formulaire Création + Simulateur Temps Réel -->
+            <HBox spacing="16">
+                <VBox styleClass="card" spacing="10" HBox.hgrow="ALWAYS">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="Nouveau Contrat de Location" style="-fx-font-size: 14.5px; -fx-font-weight: bold;" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        <CheckBox fx:id="chkComboDispo" text="Véhicules disponibles uniquement" onAction="#onToggleVehiculesDispo"/>
+                    </HBox>
+
+                    <GridPane hgap="12" vgap="10">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="50"/>
+                            <ColumnConstraints percentWidth="50"/>
+                        </columnConstraints>
+
+                        <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                            <Label text="Client *"/>
+                            <ComboBox fx:id="cmbClient" maxWidth="Infinity"/>
+                        </VBox>
+                        <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                            <Label text="Véhicule *"/>
+                            <ComboBox fx:id="cmbVehicule" maxWidth="Infinity" onAction="#onActualiserDevis"/>
+                        </VBox>
+                        <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                            <Label text="Date de début *"/>
+                            <DatePicker fx:id="dpDateDebut" maxWidth="Infinity" onAction="#onActualiserDevis"/>
+                        </VBox>
+                        <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                            <Label text="Date de fin (&gt; Date début) *"/>
+                            <DatePicker fx:id="dpDateFin" maxWidth="Infinity" onAction="#onActualiserDevis"/>
+                        </VBox>
+                    </GridPane>
+
+                    <Button text="✓ Valider &amp; Créer la Location (Passer le véhicule à « LOUÉ »)"
+                            styleClass="primary-button" maxWidth="Infinity" onAction="#onCreerLocation"/>
+                </VBox>
+
+                <!-- Simulateur de Devis en Direct -->
+                <VBox styleClass="devis-box" spacing="8" prefWidth="360">
+                    <Label text="Simulateur de Calcul Automatique" style="-fx-font-size: 14.5px; -fx-font-weight: bold; -fx-text-fill: #1e3a8a;"/>
+                    <Separator/>
+                    <HBox>
+                        <Label text="Durée × Tarif :" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        <Label fx:id="lblDevisJours" text="—" style="-fx-font-weight: bold;"/>
+                    </HBox>
+                    <HBox>
+                        <Label text="Montant brut :" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        <Label fx:id="lblDevisBrut" text="—" style="-fx-font-weight: bold;"/>
+                    </HBox>
+                    <HBox>
+                        <Label text="Remise (&gt; 7 jours) :" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        <Label fx:id="lblDevisRemise" text="—" style="-fx-font-weight: bold; -fx-text-fill: #047857;"/>
+                    </HBox>
+                    <Separator/>
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="TOTAL NET :" style="-fx-font-size: 14px; -fx-font-weight: bold;" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        <Label fx:id="lblDevisTotal" text="0.00 DH" style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #1d4ed8;"/>
+                    </HBox>
+                    <Label fx:id="lblDevisMessage" text="" wrapText="true" style="-fx-font-size: 11.5px;"/>
+                </VBox>
+            </HBox>
+
+            <!-- Partie Basse : Suivi & Clôture -->
+            <VBox styleClass="card" spacing="10" VBox.vgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <Label text="Suivi et Clôture des Locations" style="-fx-font-size: 14.5px; -fx-font-weight: bold;" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    <Label text="Filtrer par statut :"/>
+                    <ComboBox fx:id="cmbFiltreStatut" prefWidth="140" onAction="#onFiltrerLocations"/>
+                    <Button text="✓ Clôturer la location sélectionnée" styleClass="success-button" onAction="#onCloturerLocation"/>
+                </HBox>
+
+                <TableView fx:id="tableLocations" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colId" text="#" prefWidth="55"/>
+                        <TableColumn fx:id="colClient" text="Client" prefWidth="150"/>
+                        <TableColumn fx:id="colVehicule" text="Véhicule" prefWidth="210"/>
+                        <TableColumn fx:id="colPeriode" text="Période (Début → Fin)" prefWidth="185"/>
+                        <TableColumn fx:id="colJours" text="Durée" prefWidth="70"/>
+                        <TableColumn fx:id="colRemise" text="Remise (&gt;7j)" prefWidth="135"/>
+                        <TableColumn fx:id="colTotal" text="Total Net" prefWidth="110"/>
+                        <TableColumn fx:id="colStatut" text="Statut" prefWidth="120"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </VBox>
+    </center>
+</BorderPane>

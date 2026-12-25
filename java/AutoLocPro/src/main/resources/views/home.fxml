@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.autoloc.controllers.HomeController">
+
+    <left>
+        <VBox styleClass="sidebar" prefWidth="230">
+            <Label text="AutoLoc Pro" styleClass="brand-title"/>
+            <Label text="Agence Locale • JavaFX 21" styleClass="brand-subtitle"/>
+            <Separator opacity="0.2">
+                <VBox.margin><Insets top="10" bottom="10"/></VBox.margin>
+            </Separator>
+            <Button text="🏠  Accueil / Dashboard" maxWidth="Infinity" styleClass="nav-button-active" onAction="#goToHome"/>
+            <Button text="🚗  Catalogue Véhicules" maxWidth="Infinity" styleClass="nav-button" onAction="#goToVehicules"/>
+            <Button text="👤  Gestion Clients" maxWidth="Infinity" styleClass="nav-button" onAction="#goToClients"/>
+            <Button text="📋  Locations &amp; Clôture" maxWidth="Infinity" styleClass="nav-button" onAction="#goToLocations"/>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox spacing="16">
+            <padding><Insets top="20" right="22" bottom="20" left="22"/></padding>
+
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <VBox HBox.hgrow="ALWAYS">
+                    <Label text="Tableau de Bord — Agence Locale" styleClass="page-title"/>
+                    <Label text="Suivi en temps réel de la disponibilité des véhicules et des contrats actifs" styleClass="page-subtitle"/>
+                </VBox>
+                <Button text="+ Nouvelle Location" styleClass="primary-button" onAction="#goToLocations"/>
+            </HBox>
+
+            <HBox spacing="12">
+                <VBox styleClass="kpi-card" HBox.hgrow="ALWAYS" spacing="4">
+                    <Label text="TOTAL PARC" styleClass="kpi-label"/>
+                    <Label fx:id="lblTotalVehicules" text="0" styleClass="kpi-value"/>
+                </VBox>
+                <VBox styleClass="kpi-card" HBox.hgrow="ALWAYS" spacing="4">
+                    <Label text="DISPONIBLES" styleClass="kpi-label"/>
+                    <Label fx:id="lblDisponibles" text="0" styleClass="kpi-value" style="-fx-text-fill: #047857;"/>
+                </VBox>
+                <VBox styleClass="kpi-card" HBox.hgrow="ALWAYS" spacing="4">
+                    <Label text="ACTUELLEMENT LOUÉS" styleClass="kpi-label"/>
+                    <Label fx:id="lblLoues" text="0" styleClass="kpi-value" style="-fx-text-fill: #b91c1c;"/>
+                </VBox>
+                <VBox styleClass="kpi-card" HBox.hgrow="ALWAYS" spacing="4">
+                    <Label text="LOCATIONS EN COURS" styleClass="kpi-label"/>
+                    <Label fx:id="lblEnCours" text="0" styleClass="kpi-value" style="-fx-text-fill: #b45309;"/>
+                </VBox>
+                <VBox styleClass="kpi-card" HBox.hgrow="ALWAYS" spacing="4">
+                    <Label text="CHIFFRE D'AFFAIRES" styleClass="kpi-label"/>
+                    <Label fx:id="lblChiffreAffaires" text="0.00 DH" styleClass="kpi-value" style="-fx-text-fill: #2563eb;"/>
+                </VBox>
+            </HBox>
+
+            <HBox spacing="16" VBox.vgrow="ALWAYS">
+                <VBox styleClass="card" spacing="10" HBox.hgrow="ALWAYS">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="Véhicules Disponibles (Prêts à Louer)" style="-fx-font-weight: bold; -fx-font-size: 14px;" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        <Button text="Catalogue →" styleClass="outline-button" onAction="#goToVehicules"/>
+                    </HBox>
+                    <TableView fx:id="tableDispoApercu" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colDispoImmat" text="Immatriculation" prefWidth="130"/>
+                            <TableColumn fx:id="colDispoModele" text="Véhicule" prefWidth="190"/>
+                            <TableColumn fx:id="colDispoPrix" text="Prix / Jour" prefWidth="110"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+
+                <VBox styleClass="card" spacing="10" HBox.hgrow="ALWAYS">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="Locations en Cours (À Clôturer au Retour)" style="-fx-font-weight: bold; -fx-font-size: 14px;" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        <Button text="Gérer / Clôturer →" styleClass="outline-button" onAction="#goToLocations"/>
+                    </HBox>
+                    <TableView fx:id="tableEnCoursApercu" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colLocId" text="#" prefWidth="60"/>
+                            <TableColumn fx:id="colLocClient" text="Client" prefWidth="150"/>
+                            <TableColumn fx:id="colLocVehicule" text="Véhicule" prefWidth="150"/>
+                            <TableColumn fx:id="colLocTotal" text="Montant" prefWidth="110"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

@@ -88,7 +88,7 @@ public class ClientServiceImpl implements ClientService {
             long nbLocations = locationDao.countByClientId(id);
             if (nbLocations > 0) {
                 throw new BusinessException("ERR-12",
-                        "Impossible de supprimer " + c.getNom() + c.getPrenom() + " : ce client possède " + nbLocations + " location(s) enregistrée(s).");
+                        "Impossible de supprimer " + c.getNomComplet() + " : ce client possède " + nbLocations + " location(s) enregistrée(s).");
             }
             clientDao.deleteById(id);
         } catch (SQLException e) {
