@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<BorderPane fx:id="cadre" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.autoloc.utils.SceneManager">
+    <top>
+        <HBox alignment="CENTER_LEFT" styleClass="bandeau" prefHeight="112" viewOrder="-1">
+            <StackPane prefWidth="190">
+                <StackPane styleClass="logo" maxWidth="104" maxHeight="100" translateY="21">
+                    <SVGPath content="M3 21 L9 6 Q10 3 14 3 H46 Q50 3 51 6 L57 21 V40 H3 Z
+                        M4 20 H56 M12 30 H19 M41 30 H48 M9 41 V46 H15 V41 M45 41 V46 H51 V41"/>
+                </StackPane>
+            </StackPane>
+            <VBox alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
+                <Label text="AutoLoc Pro" styleClass="marque"/>
+                <Label text="Agence de location de voitures"/>
+            </VBox>
+            <Button text="+   Nouvelle location" onAction="#afficherLocations"/>
+        </HBox>
+    </top>
+    <left>
+        <VBox prefWidth="190" styleClass="menu" spacing="4">
+            <Label text="AGENCE"/>
+            <Button fx:id="accueil" text="Accueil" onAction="#afficherAccueil" maxWidth="Infinity">
+                <graphic><SVGPath content="M1 9 L10 1 L19 9 M4 7 V18 H8 V12 H12 V18 H16 V7"/></graphic>
+            </Button>
+            <Label text="GESTION"/>
+            <Button fx:id="vehicules" text="Véhicules" onAction="#afficherVehicules" maxWidth="Infinity">
+                <graphic><SVGPath content="M1 9 L4 2 H16 L19 9 V15 H1 Z M1 9 H19 M4 12 H6 M14 12 H16 M3 16 V18 M17 16 V18"/></graphic>
+            </Button>
+            <Button fx:id="clients" text="Clients" onAction="#afficherClients" maxWidth="Infinity">
+                <graphic><SVGPath content="M6 5 A4 4 0 1 0 14 5 A4 4 0 1 0 6 5 M2 18 Q2 12 10 12 Q18 12 18 18 Z"/></graphic>
+            </Button>
+            <Button fx:id="locations" text="Locations" onAction="#afficherLocations" maxWidth="Infinity">
+                <graphic><SVGPath content="M2 4 H18 V18 H2 Z M2 8 H18 M6 1 V6 M14 1 V6 M6 12 H9 M12 12 H14"/></graphic>
+            </Button>
+        </VBox>
+    </left>
+</BorderPane>

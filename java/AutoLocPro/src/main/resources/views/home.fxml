@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.autoloc.controllers.HomeController"
+      styleClass="page" spacing="20">
+    <HBox alignment="CENTER_LEFT">
+        <Label text="Tableau de bord" styleClass="titre" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+        <Label fx:id="date" styleClass="secondaire"/>
+    </HBox>
+    <VBox styleClass="carte" spacing="18">
+        <Label text="Aperçu de l’agence" styleClass="section"/>
+        <Separator/>
+        <HBox spacing="18">
+            <VBox HBox.hgrow="ALWAYS">
+                <Label text="VÉHICULES"/>
+                <Label fx:id="total" text="—" styleClass="chiffre"/>
+            </VBox>
+            <VBox HBox.hgrow="ALWAYS">
+                <Label text="DISPONIBLES"/>
+                <Label fx:id="disponibles" text="—" styleClass="chiffre"/>
+            </VBox>
+            <VBox HBox.hgrow="ALWAYS">
+                <Label text="LOUÉS"/>
+                <Label fx:id="loues" text="—" styleClass="chiffre"/>
+            </VBox>
+            <VBox HBox.hgrow="ALWAYS">
+                <Label text="CLIENTS"/>
+                <Label fx:id="clients" text="—" styleClass="chiffre"/>
+            </VBox>
+            <VBox>
+                <Label text="CHIFFRE D’AFFAIRES"/>
+                <Label fx:id="revenu" text="—" styleClass="chiffre"/>
+            </VBox>
+        </HBox>
+    </VBox>
+    <HBox spacing="18" VBox.vgrow="ALWAYS">
+        <VBox styleClass="carte" spacing="14" HBox.hgrow="ALWAYS" prefWidth="400" minWidth="0">
+            <Label text="Véhicules disponibles" styleClass="section"/>
+            <TableView fx:id="parc" VBox.vgrow="ALWAYS">
+                <placeholder><Label text="Aucun véhicule disponible"/></placeholder>
+                <columns>
+                    <TableColumn fx:id="modele" text="Véhicule" prefWidth="150"/>
+                    <TableColumn fx:id="immat" text="Plaque" prefWidth="122"/>
+                    <TableColumn fx:id="prix" text="Prix / jour" prefWidth="94"/>
+                </columns>
+            </TableView>
+        </VBox>
+        <VBox styleClass="carte" spacing="14" HBox.hgrow="ALWAYS" prefWidth="440" minWidth="0">
+            <Label fx:id="titreLocations" text="Locations en cours" styleClass="section"/>
+            <TableView fx:id="contrats" VBox.vgrow="ALWAYS">
+                <placeholder><Label text="Aucune location en cours"/></placeholder>
+                <columns>
+                    <TableColumn fx:id="client" text="Client" prefWidth="137"/>
+                    <TableColumn fx:id="voiture" text="Véhicule" prefWidth="165"/>
+                    <TableColumn fx:id="retour" text="Retour prévu" prefWidth="105"/>
+                </columns>
+            </TableView>
+        </VBox>
+    </HBox>
+</VBox>

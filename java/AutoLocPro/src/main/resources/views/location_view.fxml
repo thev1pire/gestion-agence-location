@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.autoloc.controllers.LocationController"
+      styleClass="page" spacing="14">
+    <fx:define><ToggleGroup fx:id="filtres"/></fx:define>
+    <Label text="Locations" styleClass="titre"/>
+    <HBox spacing="16">
+        <VBox styleClass="carte" spacing="10" HBox.hgrow="ALWAYS" prefWidth="450" minWidth="350">
+            <Label text="Nouvelle location" styleClass="section"/>
+            <ComboBox fx:id="client" promptText="Choisir un client" maxWidth="Infinity"/>
+            <ComboBox fx:id="vehicule" promptText="Choisir un véhicule disponible" maxWidth="Infinity"/>
+            <HBox spacing="12">
+                <VBox HBox.hgrow="ALWAYS">
+                    <Label text="Début"/>
+                    <DatePicker fx:id="debut" editable="false" maxWidth="Infinity"/>
+                </VBox>
+                <VBox HBox.hgrow="ALWAYS">
+                    <Label text="Fin prévue"/>
+                    <DatePicker fx:id="fin" editable="false" maxWidth="Infinity"/>
+                </VBox>
+            </HBox>
+            <Button text="Créer la location" styleClass="principal" onAction="#creer" maxWidth="Infinity"/>
+        </VBox>
+        <VBox styleClass="carte" spacing="10" HBox.hgrow="ALWAYS" prefWidth="380" minWidth="320">
+            <Label text="Devis" styleClass="section"/>
+            <HBox><Label text="Durée" maxWidth="Infinity" HBox.hgrow="ALWAYS"/><Label fx:id="duree"/></HBox>
+            <HBox><Label text="Montant brut" maxWidth="Infinity" HBox.hgrow="ALWAYS"/><Label fx:id="brut"/></HBox>
+            <HBox><Label text="Remise" maxWidth="Infinity" HBox.hgrow="ALWAYS"/><Label fx:id="remise"/></HBox>
+            <Separator/>
+            <HBox alignment="CENTER_LEFT">
+                <Label text="Total à payer" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <Label fx:id="total" styleClass="chiffre"/>
+            </HBox>
+            <Label fx:id="message" wrapText="true" styleClass="secondaire"/>
+        </VBox>
+    </HBox>
+    <VBox styleClass="carte" spacing="12" VBox.vgrow="ALWAYS">
+        <HBox spacing="16" alignment="CENTER_LEFT">
+            <Label text="Contrats" styleClass="section" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+            <RadioButton fx:id="toutes" text="Toutes" selected="true" toggleGroup="$filtres" onAction="#filtrer"/>
+            <RadioButton fx:id="enCours" text="En cours" toggleGroup="$filtres" onAction="#filtrer"/>
+            <RadioButton fx:id="cloturees" text="Clôturées" toggleGroup="$filtres" onAction="#filtrer"/>
+            <Button fx:id="cloturer" text="Clôturer la location" disable="true" onAction="#cloturer"/>
+        </HBox>
+        <TableView fx:id="table" VBox.vgrow="ALWAYS" minHeight="106">
+            <placeholder><Label text="Aucune location trouvée"/></placeholder>
+            <columns>
+                <TableColumn fx:id="colId" text="N°" prefWidth="48"/>
+                <TableColumn fx:id="colClient" text="Client" prefWidth="156"/>
+                <TableColumn fx:id="colVehicule" text="Véhicule" prefWidth="146"/>
+                <TableColumn fx:id="colDebut" text="Début" prefWidth="112"/>
+                <TableColumn fx:id="colFin" text="Fin prévue" prefWidth="112"/>
+                <TableColumn fx:id="colJours" text="Jours" prefWidth="70"/>
+                <TableColumn fx:id="colRemise" text="Remise" prefWidth="100"/>
+                <TableColumn fx:id="colTotal" text="Total (DH)" prefWidth="106"/>
+                <TableColumn fx:id="colStatut" text="Statut" prefWidth="100"/>
+            </columns>
+        </TableView>
+    </VBox>
+</VBox>

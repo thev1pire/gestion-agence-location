@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.autoloc.controllers.VehiculeController"
+      styleClass="page" spacing="14">
+    <HBox alignment="CENTER_LEFT">
+        <Label text="Véhicules" styleClass="titre" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+        <Button text="+  Nouveau véhicule" onAction="#nouveau" styleClass="principal"/>
+    </HBox>
+    <VBox styleClass="carte" spacing="12" VBox.vgrow="ALWAYS">
+        <HBox spacing="16" alignment="CENTER_LEFT">
+            <TextField fx:id="recherche" promptText="Immatriculation, marque ou modèle" HBox.hgrow="ALWAYS"/>
+            <ComboBox fx:id="filtre" onAction="#filtrer" prefWidth="175"/>
+            <CheckBox fx:id="disponibles" text="Disponibles uniquement" onAction="#filtrer"/>
+        </HBox>
+        <TableView fx:id="table" VBox.vgrow="ALWAYS" minHeight="100">
+            <placeholder><Label text="Aucun véhicule trouvé"/></placeholder>
+            <columns>
+                <TableColumn fx:id="colImmat" text="Immatriculation" prefWidth="140"/>
+                <TableColumn fx:id="colMarque" text="Marque" prefWidth="120"/>
+                <TableColumn fx:id="colModele" text="Modèle" prefWidth="102"/>
+                <TableColumn fx:id="colAnnee" text="Année" prefWidth="78"/>
+                <TableColumn fx:id="colCategorie" text="Catégorie" prefWidth="102"/>
+                <TableColumn fx:id="colCarburant" text="Carburant" prefWidth="104"/>
+                <TableColumn fx:id="colPrix" text="DH / jour" prefWidth="100"/>
+                <TableColumn fx:id="colStatut" text="Statut" prefWidth="128"/>
+            </columns>
+        </TableView>
+    </VBox>
+    <VBox styleClass="carte" spacing="10">
+        <Label fx:id="titre" text="Nouveau véhicule" styleClass="section"/>
+        <HBox spacing="12">
+            <VBox HBox.hgrow="ALWAYS"><Label text="Immatriculation"/><TextField fx:id="immat"/></VBox>
+            <VBox HBox.hgrow="ALWAYS"><Label text="Marque"/><TextField fx:id="marque"/></VBox>
+            <VBox HBox.hgrow="ALWAYS"><Label text="Modèle"/><TextField fx:id="modele"/></VBox>
+            <VBox prefWidth="100"><Label text="Année"/><TextField fx:id="annee"/></VBox>
+        </HBox>
+        <HBox spacing="12">
+            <VBox HBox.hgrow="ALWAYS"><Label text="Catégorie"/><ComboBox fx:id="categorie" maxWidth="Infinity"/></VBox>
+            <VBox HBox.hgrow="ALWAYS"><Label text="Carburant"/><ComboBox fx:id="carburant" maxWidth="Infinity"/></VBox>
+            <VBox HBox.hgrow="ALWAYS"><Label text="Prix par jour (DH)"/><TextField fx:id="prix"/></VBox>
+        </HBox>
+        <HBox spacing="10">
+            <Button fx:id="supprimer" text="Supprimer" onAction="#supprimer" styleClass="danger" disable="true"/>
+            <Button fx:id="louer" text="Louer ce véhicule" onAction="#louer" disable="true"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Effacer" onAction="#nouveau"/>
+            <Button fx:id="valider" text="Ajouter" onAction="#enregistrer" styleClass="principal"/>
+        </HBox>
+    </VBox>
+</VBox>

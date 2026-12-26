@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.autoloc.controllers.ClientController"
+      styleClass="page" spacing="16">
+    <HBox alignment="CENTER_LEFT" spacing="14">
+        <Label text="Clients" styleClass="titre" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+        <TextField fx:id="recherche" promptText="Nom, prénom, CIN ou téléphone" prefWidth="280"/>
+        <Button text="+  Nouveau client" onAction="#nouveau" styleClass="principal"/>
+    </HBox>
+    <VBox styleClass="carte" VBox.vgrow="ALWAYS">
+        <TableView fx:id="table" VBox.vgrow="ALWAYS" minHeight="110">
+            <placeholder><Label text="Aucun client trouvé"/></placeholder>
+            <columns>
+                <TableColumn fx:id="colCin" text="CIN" prefWidth="105" minWidth="83"/>
+                <TableColumn fx:id="colNom" text="Nom" prefWidth="115"/>
+                <TableColumn fx:id="colPrenom" text="Prénom" prefWidth="110"/>
+                <TableColumn fx:id="colTelephone" text="Téléphone" prefWidth="135"/>
+                <TableColumn fx:id="colPermis" text="N° de permis" prefWidth="130"/>
+                <TableColumn fx:id="colEmail" text="E-mail" prefWidth="190"/>
+                <TableColumn fx:id="colDate" text="Inscription" prefWidth="110" minWidth="90"/>
+            </columns>
+        </TableView>
+    </VBox>
+    <VBox styleClass="carte" spacing="12">
+        <HBox alignment="CENTER_LEFT">
+            <Label fx:id="titre" text="Nouveau client" styleClass="section" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+            <Label fx:id="activite" styleClass="secondaire"/>
+        </HBox>
+        <HBox spacing="12">
+            <VBox HBox.hgrow="ALWAYS"><Label text="CIN"/><TextField fx:id="cin"/></VBox>
+            <VBox HBox.hgrow="ALWAYS"><Label text="Nom"/><TextField fx:id="nom"/></VBox>
+            <VBox HBox.hgrow="ALWAYS"><Label text="Prénom"/><TextField fx:id="prenom"/></VBox>
+        </HBox>
+        <HBox spacing="12">
+            <VBox HBox.hgrow="ALWAYS"><Label text="Téléphone"/><TextField fx:id="telephone"/></VBox>
+            <VBox HBox.hgrow="ALWAYS"><Label text="N° de permis"/><TextField fx:id="permis"/></VBox>
+            <VBox HBox.hgrow="ALWAYS"><Label text="E-mail (facultatif)"/><TextField fx:id="email"/></VBox>
+        </HBox>
+        <HBox spacing="10">
+            <Button fx:id="supprimer" text="Supprimer" onAction="#supprimer" styleClass="danger" disable="true"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Effacer" onAction="#nouveau"/>
+            <Button fx:id="valider" text="Ajouter" onAction="#enregistrer" styleClass="principal"/>
+        </HBox>
+    </VBox>
+</VBox>
